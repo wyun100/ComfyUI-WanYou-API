@@ -1,0 +1,1136 @@
+{
+  "last_node_id": 21,
+  "last_link_id": 24,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        65,
+        110
+      ],
+      "size": [
+        360,
+        270
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "使用说明 · 电商详情图全套工厂",
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "【1 张白底商品图 -> 一键直出 6 屏高转化电商详情图】\n\n1. 在下方 LoadImage 上传你的商品白底主图（必选）及模特/风格参考图（可选）。\n2. 前往万有引力 API (https://lxmone.xyz/) 获取 API Key，配置环境变量 LXMONE_API_KEY 或直接填入节点。\n3. 点击运行：自动并行生成 6 屏高清 1024x1536 详情页素材并按 01~06 顺序存盘至 output/wanyou_detail_suite/。\n4. 在线无限画布版：https://wyyl.pro/"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        75,
+        430
+      ],
+      "size": [
+        340,
+        320
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1,
+            2,
+            4,
+            5,
+            6,
+            7
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "上传商品白底主图 (必填)",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "product_white_bg.png",
+        "image"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        75,
+        810
+      ],
+      "size": [
+        340,
+        320
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "上传模特/风格参考图 (连第2屏)",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "model_reference.png",
+        "image"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        530,
+        110
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            8,
+            14
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "01 屏 · 首屏英雄主视觉 KV",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "gpt-image-2",
+        "严格保持图1商品的外观、轮廓、配色与Logo完全一致。将商品置于极简高定浅米色大理石悬浮展台中央，柔和电影棚拍主光与通透轮廓光，精致水波光影折射，画面顶部预留干净纯色留白区方便美工排版大标题，竖版商业主视觉KV海报质感，超清8K",
+        "1024x1536",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 5,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        530,
+        465
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            9,
+            15
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "02 屏 · 真人模特上身/手持体验屏",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "gpt-image-2",
+        "严格保持图1商品外观细节与比例不变，结合图2模特形象与气质，呈现真人商业模特自然手持或穿戴展示该商品的半身特写，自然柔和日光棚拍质感，肤质细腻真实，消除抠图感，高级电商种草详情页视觉",
+        "1024x1536",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 6,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        530,
+        820
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            10,
+            16
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "03 屏 · 核心工艺与微距材质细节屏",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "seedream-5.0-pro",
+        "严格保持图1商品的真实材质与结构细节，采用商业微距特写镜头45度俯拍，极致放大呈现表面细腻肌理、金属/织物光泽与精细做工接缝，浅景深柔焦背景，高级质感侧逆光，突出匠心品质信任感",
+        "1024x1536",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 7,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        530,
+        1175
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            11,
+            17
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "04 屏 · 真实生活场景氛围种草屏",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "gpt-image-2",
+        "严格保持图1商品外观与比例一致，将商品自然摆放在温暖阳光洒入的现代原木家居桌面与下午茶咖啡杯旁，树影斑驳的自然窗光，真实松弛的生活方式种草氛围，小红书与天猫高转化详情页场景图",
+        "1024x1536",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 8,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        530,
+        1530
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 6
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            12,
+            18
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "05 屏 · 多角度结构与卖点拆解屏",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "gpt-image-2",
+        "严格保持图1商品一致，在纯净浅灰高级摄影棚背景中以商业画册网格构图，清晰展示同一商品的正视图、45度侧面立体图与细节局部图三视角陈列，均匀无影柔光，直观展现尺寸比例与人体工学结构，底部预留参数排版留白",
+        "1024x1536",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 9,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        530,
+        1885
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 7
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            13,
+            19
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "06 屏 · 高定礼盒开箱与仪式感收尾屏",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "seedream-5.0-pro",
+        "严格保持图1商品一致，呈现商品优雅置入高级哑光丝带礼盒中的精致开箱陈列，搭配烫金感谢卡与柔和暖调氛围光，突出送礼仪式感与高客单价大牌质感，商业详情页收尾转单屏",
+        "1024x1536",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 10,
+      "type": "SaveImage",
+      "pos": [
+        1095,
+        135
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8
+        }
+      ],
+      "outputs": [],
+      "title": "保存 01 屏 · 英雄KV",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "wanyou_detail_suite/01_hero_kv"
+      ]
+    },
+    {
+      "id": 11,
+      "type": "SaveImage",
+      "pos": [
+        1095,
+        490
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 9
+        }
+      ],
+      "outputs": [],
+      "title": "保存 02 屏 · 模特展示",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "wanyou_detail_suite/02_model_showcase"
+      ]
+    },
+    {
+      "id": 12,
+      "type": "SaveImage",
+      "pos": [
+        1095,
+        845
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 10
+        }
+      ],
+      "outputs": [],
+      "title": "保存 03 屏 · 微距工艺",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "wanyou_detail_suite/03_macro_craft"
+      ]
+    },
+    {
+      "id": 13,
+      "type": "SaveImage",
+      "pos": [
+        1095,
+        1200
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 11
+        }
+      ],
+      "outputs": [],
+      "title": "保存 04 屏 · 生活场景",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "wanyou_detail_suite/04_lifestyle_scene"
+      ]
+    },
+    {
+      "id": 14,
+      "type": "SaveImage",
+      "pos": [
+        1095,
+        1555
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12
+        }
+      ],
+      "outputs": [],
+      "title": "保存 05 屏 · 多角度规格",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "wanyou_detail_suite/05_multi_angle_spec"
+      ]
+    },
+    {
+      "id": 15,
+      "type": "SaveImage",
+      "pos": [
+        1095,
+        1910
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 13
+        }
+      ],
+      "outputs": [],
+      "title": "保存 06 屏 · 礼盒收尾",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "wanyou_detail_suite/06_giftbox_unboxing"
+      ]
+    },
+    {
+      "id": 16,
+      "type": "ImageBatch",
+      "pos": [
+        1515,
+        160
+      ],
+      "size": [
+        240,
+        100
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 14
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            20
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "合并 01+02 屏",
+      "properties": {
+        "Node name for S&R": "ImageBatch"
+      }
+    },
+    {
+      "id": 17,
+      "type": "ImageBatch",
+      "pos": [
+        1515,
+        420
+      ],
+      "size": [
+        240,
+        100
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 16
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            21
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "合并 03+04 屏",
+      "properties": {
+        "Node name for S&R": "ImageBatch"
+      }
+    },
+    {
+      "id": 18,
+      "type": "ImageBatch",
+      "pos": [
+        1515,
+        680
+      ],
+      "size": [
+        240,
+        100
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 18
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            23
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "合并 05+06 屏",
+      "properties": {
+        "Node name for S&R": "ImageBatch"
+      }
+    },
+    {
+      "id": 19,
+      "type": "ImageBatch",
+      "pos": [
+        1815,
+        290
+      ],
+      "size": [
+        240,
+        100
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 20
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            22
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "合并 01~04 屏",
+      "properties": {
+        "Node name for S&R": "ImageBatch"
+      }
+    },
+    {
+      "id": 20,
+      "type": "ImageBatch",
+      "pos": [
+        1815,
+        550
+      ],
+      "size": [
+        240,
+        100
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 22
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            24
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "合并全套 01~06 屏",
+      "properties": {
+        "Node name for S&R": "ImageBatch"
+      }
+    },
+    {
+      "id": 21,
+      "type": "PreviewImage",
+      "pos": [
+        1515,
+        840
+      ],
+      "size": [
+        660,
+        440
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 24
+        }
+      ],
+      "outputs": [],
+      "title": "整套 6 屏商品详情图一致性总览墙",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      5,
+      1,
+      "IMAGE"
+    ],
+    [
+      4,
+      2,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      2,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      2,
+      0,
+      8,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      2,
+      0,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      8,
+      4,
+      0,
+      10,
+      0,
+      "IMAGE"
+    ],
+    [
+      9,
+      5,
+      0,
+      11,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      6,
+      0,
+      12,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      7,
+      0,
+      13,
+      0,
+      "IMAGE"
+    ],
+    [
+      12,
+      8,
+      0,
+      14,
+      0,
+      "IMAGE"
+    ],
+    [
+      13,
+      9,
+      0,
+      15,
+      0,
+      "IMAGE"
+    ],
+    [
+      14,
+      4,
+      0,
+      16,
+      0,
+      "IMAGE"
+    ],
+    [
+      15,
+      5,
+      0,
+      16,
+      1,
+      "IMAGE"
+    ],
+    [
+      16,
+      6,
+      0,
+      17,
+      0,
+      "IMAGE"
+    ],
+    [
+      17,
+      7,
+      0,
+      17,
+      1,
+      "IMAGE"
+    ],
+    [
+      18,
+      8,
+      0,
+      18,
+      0,
+      "IMAGE"
+    ],
+    [
+      19,
+      9,
+      0,
+      18,
+      1,
+      "IMAGE"
+    ],
+    [
+      20,
+      16,
+      0,
+      19,
+      0,
+      "IMAGE"
+    ],
+    [
+      21,
+      17,
+      0,
+      19,
+      1,
+      "IMAGE"
+    ],
+    [
+      22,
+      19,
+      0,
+      20,
+      0,
+      "IMAGE"
+    ],
+    [
+      23,
+      18,
+      0,
+      20,
+      1,
+      "IMAGE"
+    ],
+    [
+      24,
+      20,
+      0,
+      21,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "title": "1. 商品白底原图与品牌参考输入 (Input)",
+      "bounding": [
+        40,
+        40,
+        410,
+        1180
+      ],
+      "color": "#2a5d7c"
+    },
+    {
+      "title": "2. 六屏高转化电商详情图并行生成矩阵 (GPT-Image-2 & Seedream 5.0 Pro)",
+      "bounding": [
+        490,
+        40,
+        520,
+        2240
+      ],
+      "color": "#3f789e"
+    },
+    {
+      "title": "3. 六屏高清原图按序自动落盘 (output/wanyou_detail_suite/)",
+      "bounding": [
+        1050,
+        40,
+        390,
+        2240
+      ],
+      "color": "#3f7a53"
+    },
+    {
+      "title": "4. 整套 6 屏详情图色彩与一致性总览质检墙",
+      "bounding": [
+        1480,
+        40,
+        740,
+        1280
+      ],
+      "color": "#7a533f"
+    }
+  ],
+  "config": {},
+  "extra": {
+    "notes": "E-commerce White-BG Product Photo -> 6-Screen Detail Page Suite via https://lxmone.xyz/. Set LXMONE_API_KEY env var or paste key in WanYou nodes."
+  },
+  "version": 0.4
+}

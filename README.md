@@ -80,22 +80,16 @@ Restart ComfyUI. All nodes appear under **`WanYou API (lxmone.xyz)`**.
 
 ---
 
-## Example Workflow / 示例工作流
+## Ready-to-Use Example Workflows / 现成商业工作流（拖入即用）
 
-Import [`examples/short_drama_two_shot_workflow.json`](./examples/short_drama_two_shot_workflow.json) directly into ComfyUI:
+Drag any `.json` file from [`examples/`](./examples/) directly into ComfyUI (click **Install Missing Custom Nodes** if not yet installed):
 
-```
-WanYouImageGenerate (gpt-image-2)
-        │  image
-        ▼
-WanYouVideoGenerate Shot 1 (seedance2.5-720s)
-        │  last_frame
-        ▼
-WanYouVideoGenerate Shot 2 (seedance2.5-720s)
-        │  preview_frames
-        ▼
-PreviewImage
-```
+| Workflow File | Scale | Models Used | Best For |
+| :--- | :--- | :--- | :--- |
+| **[`ecommerce_white_bg_detail_page_suite.json`](./examples/ecommerce_white_bg_detail_page_suite.json)** | **21 nodes · 4 groups** | `gpt-image-2`, `seedream-5.0-pro` | **1 White-BG Product Photo -> Complete 6-Screen E-Commerce Detail Page Suite** (Hero KV, Model Wear, Macro Craft, Lifestyle Scene, 3-Angle Spec, Giftbox Unboxing + Master Consistency Wall) |
+| **[`studio_short_drama_director_pipeline.json`](./examples/studio_short_drama_director_pipeline.json)** | **17 nodes · 4 groups** | `gpt-image-2`, `seedream-5.0-pro`, `seedance2.5-720s`, `wan3.0-video`, `minimax-h3-8s` | **Studio AI Short-Drama Director Pipeline** (3-Asset Character+Scene Fusion -> Seedance 2.5 Face-Lock Shot -> Wan 3.0 Action Chase Shot -> MiniMax H3 First/Last Frame Dialogue & SFX Shot) |
+| **[`ecommerce_one_to_three_video_pipeline.json`](./examples/ecommerce_one_to_three_video_pipeline.json)** | **16 nodes · 4 groups** | `gpt-image-2`, `seedream-5.0-pro`, `seedance2.5-720s`, `wan3.0-video`, `minimax-h3-8s` | **E-Commerce 1-to-3 Parallel Video Factory** (White-BG Product + Model -> 3 Commercial Keyframes -> 3 Parallel 9:16 Videos: Hook / Macro / Lifestyle) |
+| **[`short_drama_two_shot_workflow.json`](./examples/short_drama_two_shot_workflow.json)** | **4 nodes** | `gpt-image-2`, `seedance2.5-720s` | **Minimal Quickstart** — 30-second API Key test chaining Shot 1 `last_frame` directly into Shot 2 |
 
 ---
 
@@ -103,7 +97,11 @@ PreviewImage
 
 1. 前往 **万有引力 API（[https://lxmone.xyz/](https://lxmone.xyz/)）** 注册并创建 API Key（`sk-...`）。
 2. 在系统环境变量中配置 `LXMONE_API_KEY`，或在节点的 `api_key` 输入框中粘贴密钥（默认 `base_url` 已预填 `https://lxmone.xyz/v1`）。
-3. 拖入 `examples/short_drama_two_shot_workflow.json`，即可一键跑通「GPT Image 2 出角色设定图 -> Seedance 2.5 出第 1 镜 -> 尾帧自动衔接第 2 镜」短剧工作流。
+3. 按业务场景直接拖入 `examples/` 下的对应 `.json` 工作流（全部仅依赖 ComfyUI 原生节点 + 本插件，零额外第三方依赖）：
+   - **电商出详情图**：拖入 `ecommerce_white_bg_detail_page_suite.json`（21 节点），上传 1 张白底商品图一键出齐 6 屏高清详情图 + 总览质检墙；
+   - **电商出带货视频**：拖入 `ecommerce_one_to_three_video_pipeline.json`（16 节点），1 张白底图 + 模特图并行直出 3 段竖屏带货视频；
+   - **AI 短剧工作室流水线**：拖入 `studio_short_drama_director_pipeline.json`（17 节点），三图融合定妆 + Seedance 2.5 / Wan 3.0 / MiniMax H3 三模型接力拍片；
+   - **新手 30 秒极简测试**：拖入 `short_drama_two_shot_workflow.json`（4 节点）。
 4. 如果不想折腾本地 ComfyUI 环境，也可以直接使用配套的在线无限画布创作工作台 **[万有影力（https://wyyl.pro/）](https://wyyl.pro/)**，开箱即用多模型对比、角色资产锁定和短剧分镜流水线。
 
 ---

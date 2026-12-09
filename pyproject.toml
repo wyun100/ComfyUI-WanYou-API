@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-wanyou-api"
 description = "Unified AI video & image nodes via lxmone.xyz: Seedance 2.5 / 2.0 (即梦/豆包), Wan 3.0 (万相), MiniMax H3 (海螺), Kling 4.0 (可灵), Grok Video, GPT-Image-2 / GPT Image 2, Seedream 5.0 Pro, Nano Banana, live model catalog & shot chaining."
-version = "0.1.1"
+version = "0.1.2"
 license = { file = "LICENSE" }
 keywords = ["seedance", "wan", "minimax-h3", "kling", "gpt-image-2", "seedream", "nano-banana", "video-generation", "image-generation"]
 dependencies = ["requests>=2.28.0", "Pillow>=9.5.0", "numpy>=1.24.0"]

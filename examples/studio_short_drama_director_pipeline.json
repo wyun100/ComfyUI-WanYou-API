@@ -1,0 +1,1022 @@
+{
+  "last_node_id": 17,
+  "last_link_id": 18,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        65,
+        110
+      ],
+      "size": [
+        430,
+        240
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "导演分工说明 · 三模型专岗接力",
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "【短剧工作室导演级全流程 · 17 节点】\n• 定妆台：先出女主、反派、雨夜古巷3份资产，再三图融合为双人同框首帧。\n• 第1镜 (Seedance 2.5)：强项是多人锁脸锁服，负责开场对峙缓推镜。\n• 第2镜 (Wan 3.0)：强项是大动态肢体与运镜，接上镜尾帧跑追逐转身。\n• 第3镜 (MiniMax H3)：接首帧+特写终点帧，跑精准首尾帧收束与原生台词音效。\nAPI Key 获取：https://lxmone.xyz/ · 在线画布：https://wyyl.pro/"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        65,
+        390
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            1,
+            7
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "资产 A · 女主侦探三视图设定卡",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "gpt-image-2",
+        "同一位穿深蓝立领长风衣、利落黑短发的年轻女侦探三视图角色设定卡（正面、侧面、背面），中性浅灰摄影棚背景，均匀柔光，电影写实质感，面部特征清晰固定",
+        "1536x1024",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 3,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        65,
+        750
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "资产 B · 神秘反派角色设定卡",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "gpt-image-2",
+        "同一位穿黑色长款羊毛大衣、戴银框眼镜的冷峻中年男反派角色设定图（正面与半侧面），中性浅灰摄影棚背景，电影写实光影，面部轮廓辨识度高",
+        "1536x1024",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 4,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        65,
+        1110
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "资产 C · 雨夜霓虹古巷核心空镜",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "seedream-5.0-pro",
+        "细雨蒙蒙的东方赛博雨夜青石板古巷空镜，湿润地面倒映暖橙灯笼与冷青霓虹招牌，薄雾弥漫，深邃纵深透视，竖屏9:16电影级美术概念场景图，画面中无人物",
+        "1024x1536",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 5,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        560,
+        620
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            4,
+            10
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "三图融合 · 双人雨夜巷口对峙首帧",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "gpt-image-2",
+        "将图1的深蓝风衣女侦探与图2的黑大衣眼镜反派自然融入图3的雨夜霓虹古巷中：女侦探站在前景左侧微侧身警惕注视，反派站在中景右侧雨雾灯光下微微抬头，电影中全景对峙构图，真实雨滴反光与统一冷暖色调",
+        "1024x1536",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 6,
+      "type": "WanYouVideoGenerate",
+      "pos": [
+        1105,
+        130
+      ],
+      "size": [
+        450,
+        410
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reference_image",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "last_frame_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview_frames",
+          "type": "IMAGE",
+          "links": [
+            11
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "links": [
+            5,
+            14
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 4
+        }
+      ],
+      "title": "第 1 镜 (Seedance 2.5) · 双人雨夜对峙锁脸缓推",
+      "properties": {
+        "Node name for S&R": "WanYouVideoGenerate"
+      },
+      "widgets_values": [
+        "seedance2.5-720s",
+        "以 @image1 为参考，严格保持两位人物面部特征与深蓝风衣、黑大衣服装一致。雨滴不断落下溅起水花，镜头缓慢稳定向前推进，反派冷笑微微抬手，女侦探眼神警觉，电影写实质感",
+        "9:16",
+        "720p",
+        8,
+        "",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 7,
+      "type": "WanYouVideoGenerate",
+      "pos": [
+        1605,
+        130
+      ],
+      "size": [
+        450,
+        410
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reference_image",
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "name": "last_frame_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview_frames",
+          "type": "IMAGE",
+          "links": [
+            12
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "links": [
+            6,
+            8,
+            15
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 4
+        }
+      ],
+      "title": "第 2 镜 (Wan 3.0) · 尾帧接力大动态转身追逐",
+      "properties": {
+        "Node name for S&R": "WanYouVideoGenerate"
+      },
+      "widgets_values": [
+        "wan3.0-video",
+        "无缝承接参考画面中的人物服装与雨夜古巷环境，反派突然转身冲向巷子深处，女侦探立刻迈步加速追击，风衣下摆剧烈摆动，踩起积水水花，手持动态跟拍镜头，节奏紧张流畅",
+        "9:16",
+        "720p",
+        8,
+        "",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 8,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        1605,
+        620
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 6
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": 7
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            9
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "第 3 镜终点帧 · 女主雨夜停步回眸特写",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "gpt-image-2",
+        "承接图1的雨夜霓虹古巷环境光影，并严格锁定图2女侦探面部五官与深蓝风衣，生成她停在巷尾霓虹灯下微喘转头直视镜头的电影近景特写，雨水顺着发丝滑落，眼神冷冽坚定",
+        "1024x1536",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 9,
+      "type": "WanYouVideoGenerate",
+      "pos": [
+        2105,
+        320
+      ],
+      "size": [
+        450,
+        410
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reference_image",
+          "type": "IMAGE",
+          "link": 8
+        },
+        {
+          "name": "last_frame_image",
+          "type": "IMAGE",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview_frames",
+          "type": "IMAGE",
+          "links": [
+            13
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "links": [
+            17
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 4
+        }
+      ],
+      "title": "第 3 镜 (MiniMax H3) · 首尾帧收束 + 原生台词音效",
+      "properties": {
+        "Node name for S&R": "WanYouVideoGenerate"
+      },
+      "widgets_values": [
+        "minimax-h3-8s",
+        "从首帧追逐画面自然减速过渡到尾帧女主停步回眸特写，她喘息着沉声说出一句中文台词：『跑不掉的，今晚必须做个了断。』伴随清晰的雨滴拍打青石板与远处低沉雷声，口型自然同步",
+        "9:16",
+        "720p",
+        8,
+        "",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ]
+    },
+    {
+      "id": 10,
+      "type": "SaveImage",
+      "pos": [
+        2665,
+        110
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 10
+        }
+      ],
+      "outputs": [],
+      "title": "保存双人定妆首帧",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "wanyou_drama/00_fused_keyframe"
+      ]
+    },
+    {
+      "id": 11,
+      "type": "PreviewImage",
+      "pos": [
+        2665,
+        420
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 11
+        }
+      ],
+      "outputs": [],
+      "title": "监看第 1 镜抽帧 (Seedance 2.5)",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 12,
+      "type": "PreviewImage",
+      "pos": [
+        2665,
+        730
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12
+        }
+      ],
+      "outputs": [],
+      "title": "监看第 2 镜抽帧 (Wan 3.0)",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 13,
+      "type": "PreviewImage",
+      "pos": [
+        2665,
+        1040
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 13
+        }
+      ],
+      "outputs": [],
+      "title": "监看第 3 镜抽帧 (MiniMax H3)",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 14,
+      "type": "ImageBatch",
+      "pos": [
+        3025,
+        220
+      ],
+      "size": [
+        240,
+        100
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 14
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            16
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "汇总第 1+2 镜尾帧",
+      "properties": {
+        "Node name for S&R": "ImageBatch"
+      }
+    },
+    {
+      "id": 15,
+      "type": "ImageBatch",
+      "pos": [
+        3025,
+        380
+      ],
+      "size": [
+        240,
+        100
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 16
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            18
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "汇总全 3 镜尾帧",
+      "properties": {
+        "Node name for S&R": "ImageBatch"
+      }
+    },
+    {
+      "id": 16,
+      "type": "PreviewImage",
+      "pos": [
+        3005,
+        560
+      ],
+      "size": [
+        310,
+        380
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 18
+        }
+      ],
+      "outputs": [],
+      "title": "全剧 3 镜尾帧连续性对比墙",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 17,
+      "type": "WanYouModelCatalog",
+      "pos": [
+        1110,
+        1175
+      ],
+      "size": [
+        340,
+        140
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "catalog_markdown",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        },
+        {
+          "name": "model_count",
+          "type": "INT",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "实时模型目录 (lxmone.xyz)",
+      "properties": {
+        "Node name for S&R": "WanYouModelCatalog"
+      },
+      "widgets_values": [
+        "video",
+        "https://lxmone.xyz/v1"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      3,
+      0,
+      5,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      4,
+      0,
+      5,
+      2,
+      "IMAGE"
+    ],
+    [
+      4,
+      5,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      6,
+      1,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      7,
+      1,
+      8,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      2,
+      0,
+      8,
+      1,
+      "IMAGE"
+    ],
+    [
+      8,
+      7,
+      1,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      9,
+      8,
+      0,
+      9,
+      1,
+      "IMAGE"
+    ],
+    [
+      10,
+      5,
+      0,
+      10,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      6,
+      0,
+      11,
+      0,
+      "IMAGE"
+    ],
+    [
+      12,
+      7,
+      0,
+      12,
+      0,
+      "IMAGE"
+    ],
+    [
+      13,
+      9,
+      0,
+      13,
+      0,
+      "IMAGE"
+    ],
+    [
+      14,
+      6,
+      1,
+      14,
+      0,
+      "IMAGE"
+    ],
+    [
+      15,
+      7,
+      1,
+      14,
+      1,
+      "IMAGE"
+    ],
+    [
+      16,
+      14,
+      0,
+      15,
+      0,
+      "IMAGE"
+    ],
+    [
+      17,
+      9,
+      1,
+      15,
+      1,
+      "IMAGE"
+    ],
+    [
+      18,
+      15,
+      0,
+      16,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "title": "1. 角色与场景资产定妆台 (多图融合锁脸锁服)",
+      "bounding": [
+        40,
+        40,
+        990,
+        1430
+      ],
+      "color": "#2a5d7c"
+    },
+    {
+      "title": "2. 三模型专岗分镜接力区 (Seedance 2.5 -> Wan 3.0 -> MiniMax H3)",
+      "bounding": [
+        1070,
+        40,
+        1520,
+        1020
+      ],
+      "color": "#7a3f5e"
+    },
+    {
+      "title": "3. 四路分镜监看墙与关键帧落盘",
+      "bounding": [
+        2630,
+        40,
+        720,
+        1340
+      ],
+      "color": "#3f7a53"
+    },
+    {
+      "title": "4. 万有引力 API 在线视频模型实时目录 (免 Key 查询)",
+      "bounding": [
+        1070,
+        1100,
+        430,
+        250
+      ],
+      "color": "#7a533f"
+    }
+  ],
+  "config": {},
+  "extra": {
+    "notes": "Studio AI Short-Drama Director Pipeline: 3-Asset Fusion + Seedance 2.5 / Wan 3.0 / MiniMax H3 specialist relay via https://lxmone.xyz/."
+  },
+  "version": 0.4
+}
