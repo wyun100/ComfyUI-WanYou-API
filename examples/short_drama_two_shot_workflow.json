@@ -1,0 +1,128 @@
+{
+  "last_node_id": 4,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "WanYouImageGenerate",
+      "pos": [80, 140],
+      "size": [420, 320],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "image", "type": "IMAGE", "links": [1], "slot_index": 0 },
+        { "name": "image_url", "type": "STRING", "links": null, "slot_index": 1 }
+      ],
+      "properties": { "Node name for S&R": "WanYouImageGenerate" },
+      "widgets_values": [
+        "gpt-image-2",
+        "一位穿深蓝风衣的年轻女侦探站在细雨蒙蒙的霓虹街头，电影写实光影，竖屏9:16构图，细节清晰",
+        "1024x1536",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ],
+      "title": "1. Character Keyframe (GPT Image 2)"
+    },
+    {
+      "id": 2,
+      "type": "WanYouVideoGenerate",
+      "pos": [580, 120],
+      "size": [460, 420],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        { "name": "reference_image", "type": "IMAGE", "link": 1 },
+        { "name": "last_frame_image", "type": "IMAGE", "link": null }
+      ],
+      "outputs": [
+        { "name": "preview_frames", "type": "IMAGE", "links": null, "slot_index": 0 },
+        { "name": "last_frame", "type": "IMAGE", "links": [2], "slot_index": 1 },
+        { "name": "video_path", "type": "STRING", "links": null, "slot_index": 2 },
+        { "name": "video_url", "type": "STRING", "links": null, "slot_index": 3 },
+        { "name": "task_id", "type": "STRING", "links": null, "slot_index": 4 }
+      ],
+      "properties": { "Node name for S&R": "WanYouVideoGenerate" },
+      "widgets_values": [
+        "seedance2.5-720s",
+        "以 @image1 为参考，女侦探缓缓抬头看向镜头外侧，霓虹雨滴反光流动，中景缓慢推镜，电影写实质感",
+        "9:16",
+        "720p",
+        8,
+        "",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ],
+      "title": "2. Shot 1 Video (Seedance 2.5 720s)"
+    },
+    {
+      "id": 3,
+      "type": "WanYouVideoGenerate",
+      "pos": [1120, 120],
+      "size": [460, 420],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        { "name": "reference_image", "type": "IMAGE", "link": 2 },
+        { "name": "last_frame_image", "type": "IMAGE", "link": null }
+      ],
+      "outputs": [
+        { "name": "preview_frames", "type": "IMAGE", "links": [3], "slot_index": 0 },
+        { "name": "last_frame", "type": "IMAGE", "links": null, "slot_index": 1 },
+        { "name": "video_path", "type": "STRING", "links": null, "slot_index": 2 },
+        { "name": "video_url", "type": "STRING", "links": null, "slot_index": 3 },
+        { "name": "task_id", "type": "STRING", "links": null, "slot_index": 4 }
+      ],
+      "properties": { "Node name for S&R": "WanYouVideoGenerate" },
+      "widgets_values": [
+        "seedance2.5-720s",
+        "延续 @image1 的人物服装与雨夜光影，她转身快步走进右侧亮灯的巷口，手持跟拍镜头，自然衔接",
+        "9:16",
+        "720p",
+        8,
+        "",
+        "",
+        "https://lxmone.xyz/v1",
+        ""
+      ],
+      "title": "3. Shot 2 Chained from Shot 1 Last Frame"
+    },
+    {
+      "id": 4,
+      "type": "PreviewImage",
+      "pos": [1660, 140],
+      "size": [320, 360],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        { "name": "images", "type": "IMAGE", "link": 3 }
+      ],
+      "outputs": [],
+      "properties": { "Node name for S&R": "PreviewImage" },
+      "title": "4. Preview Shot 2 Frames"
+    }
+  ],
+  "links": [
+    [1, 1, 0, 2, 0, "IMAGE"],
+    [2, 2, 1, 3, 0, "IMAGE"],
+    [3, 3, 0, 4, 0, "IMAGE"]
+  ],
+  "groups": [
+    {
+      "title": "Short-Drama Two-Shot Continuity Pipeline (lxmone.xyz)",
+      "bounding": [40, 40, 1980, 540],
+      "color": "#3f789e"
+    }
+  ],
+  "config": {},
+  "extra": {
+    "notes": "Set LXMONE_API_KEY env var or enter your key from https://lxmone.xyz/ in each WanYou node."
+  },
+  "version": 0.4
+}

@@ -1,0 +1,164 @@
+import os
+import sys
+import unittest
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+import wanyou_client as wc  # noqa: E402
+import nodes  # noqa: E402
+
+
+class TestWanYouClient(unittest.TestCase):
+    def test_live_catalog_fetch(self):
+        models = wc.fetch_model_catalog("https://lxmone.xyz/v1", force_refresh=True)
+        self.assertIsInstance(models, list)
+        self.assertGreater(len(models), 10)
+        video_models = [m for m in models if m.get("purpose") == "video"]
+        image_models = [m for m in models if m.get("purpose") == "image"]
+        self.assertGreater(len(video_models), 5)
+        self.assertGreater(len(image_models), 2)
+
+    def test_seedance_native_assets_base64_and_auto_tag(self):
+        endpoint, payload = wc.build_video_request(
+            model_name="seedance2.5-720s",
+            catalog_entry={"name": "seedance2.5-720s", "protocol_id": "async-video-videos"},
+            prompt="镜头缓慢推进，雨夜霓虹反光",
+            duration=8,
+            aspect_ratio="9:16",
+            resolution="720p",
+            image_b64_list=["data:image/jpeg;base64,AAAA1111"],
+            audio_url_list=["https://example.com/voice.mp3"],
+        )
+        self.assertEqual(endpoint, "/videos")
+        self.assertEqual(payload["model"], "seedance2.5-720s")
+        self.assertEqual(payload["size"], "9:16")
+        self.assertEqual(payload["duration"], 8)
+        self.assertIn("@image1", payload["prompt"])
+        self.assertIn("@audio1", payload["prompt"])
+        self.assertEqual(payload["assets"][0], {"category": "image", "data_base64": "AAAA1111"})
+        self.assertEqual(payload["assets"][1], {"category": "audio", "url": "https://example.com/voice.mp3"})
+
+    def test_seedance_native_assets_preserves_existing_chinese_tags(self):
+        _endpoint, payload = wc.build_video_request(
+            model_name="seedance2.5-480s",
+            catalog_entry={"name": "seedance2.5-480s", "protocol_id": "async-video-videos"},
+            prompt="保持 @图1 的人物服装一致，向前走动",
+            duration=5,
+            aspect_ratio="16:9",
+            image_b64_list=["BBBB2222"],
+        )
+        self.assertEqual(payload["prompt"], "保持 @图1 的人物服装一致，向前走动")
+
+    def test_seedance_native_requires_visual_asset(self):
+        with self.assertRaises(ValueError) as ctx:
+            wc.build_video_request(
+                model_name="seedance2.5-720s",
+                catalog_entry={"name": "seedance2.5-720s", "protocol_id": "async-video-videos"},
+                prompt="纯文生视频测试",
+                duration=8,
+                aspect_ratio="16:9",
+            )
+        self.assertIn("reference_image", str(ctx.exception))
+
+    def test_grok_protocol_b_routing(self):
+        endpoint, payload = wc.build_video_request(
+            model_name="grok-imagine-video-1.5-fast",
+            catalog_entry={"name": "grok-imagine-video-1.5-fast", "protocol_id": "async-video-generations"},
+            prompt="Cyberpunk street car chase",
+            duration=10,
+            aspect_ratio="9:16",
+            image_url_list=["https://example.com/ref.jpg"],
+        )
+        self.assertEqual(endpoint, "/videos/generations")
+        self.assertEqual(payload["seconds"], 10)
+        self.assertEqual(payload["size"], "720x1280")
+        self.assertEqual(
+            payload["reference_images"],
+            [{"url": "https://example.com/ref.jpg", "role": "reference_image"}],
+        )
+
+    def test_kling_4_url_only_and_fields(self):
+        with self.assertRaises(ValueError):
+            wc.build_video_request(
+                model_name="kling-4.0",
+                catalog_entry={"name": "kling-4.0", "protocol_id": "async-video-videos"},
+                prompt="test",
+                image_b64_list=["CCCC3333"],
+            )
+        endpoint, payload = wc.build_video_request(
+            model_name="kling-4.0",
+            catalog_entry={"name": "kling-4.0", "protocol_id": "async-video-videos"},
+            prompt="Martial arts duel in bamboo forest",
+            duration=10,
+            aspect_ratio="16:9",
+            resolution="1080p",
+            image_url_list=["https://example.com/hero.png"],
+        )
+        self.assertEqual(endpoint, "/videos")
+        self.assertEqual(payload["ratio"], "16:9")
+        self.assertEqual(payload["referenceImages"], ["https://example.com/hero.png"])
+
+    def test_wan3_720_fields(self):
+        endpoint, payload = wc.build_video_request(
+            model_name="wan3-720",
+            catalog_entry={"name": "wan3-720", "protocol_id": "async-video-videos"},
+            prompt="Ocean waves crashing",
+            duration=10,
+            aspect_ratio="16:9",
+            image_url_list=["https://example.com/sea.jpg"],
+        )
+        self.assertEqual(endpoint, "/videos")
+        self.assertEqual(payload["seconds"], 15)  # min 15s for wan3-720
+        self.assertEqual(payload["reference_image_urls"], ["https://example.com/sea.jpg"])
+
+    def test_minimax_h3_first_and_last_frame(self):
+        endpoint, payload = wc.build_video_request(
+            model_name="minimax-h3-8s",
+            catalog_entry={"name": "minimax-h3-8s", "protocol_id": "async-video-videos"},
+            prompt="Smooth camera transition from dawn to dusk",
+            duration=8,
+            aspect_ratio="16:9",
+            resolution="1080p",
+            image_b64_list=["FIRST_FRAME_B64"],
+            last_frame_b64="LAST_FRAME_B64",
+        )
+        self.assertEqual(endpoint, "/videos")
+        self.assertEqual(payload["seconds"], 8)
+        self.assertEqual(payload["first_frame"], "data:image/jpeg;base64,FIRST_FRAME_B64")
+        self.assertEqual(payload["last_frame"], "data:image/jpeg;base64,LAST_FRAME_B64")
+
+    def test_parse_reference_urls(self):
+        imgs, vids, auds = wc.parse_reference_urls(
+            "https://cdn.example.com/a.png\n"
+            "https://cdn.example.com/clip.mp4\n"
+            "audio:https://cdn.example.com/bgm\n"
+            "video:https://cdn.example.com/motion\n"
+        )
+        self.assertEqual(imgs, ["https://cdn.example.com/a.png"])
+        self.assertEqual(vids, ["https://cdn.example.com/clip.mp4", "https://cdn.example.com/motion"])
+        self.assertEqual(auds, ["https://cdn.example.com/bgm"])
+
+    def test_comfyui_node_contracts(self):
+        self.assertIn("WanYouVideoGenerate", nodes.NODE_CLASS_MAPPINGS)
+        self.assertIn("WanYouImageGenerate", nodes.NODE_CLASS_MAPPINGS)
+        self.assertIn("WanYouVideoQuery", nodes.NODE_CLASS_MAPPINGS)
+        self.assertIn("WanYouModelCatalog", nodes.NODE_CLASS_MAPPINGS)
+
+        vid_inputs = nodes.WanYouVideoGenerate.INPUT_TYPES()
+        self.assertIn("model", vid_inputs["required"])
+        self.assertGreater(len(vid_inputs["required"]["model"][0]), 5)
+
+        img_inputs = nodes.WanYouImageGenerate.INPUT_TYPES()
+        self.assertIn("model", img_inputs["required"])
+        self.assertGreater(len(img_inputs["required"]["model"][0]), 2)
+
+        catalog_node = nodes.WanYouModelCatalog()
+        md, count = catalog_node.list_models(purpose_filter="video")
+        self.assertIn("| Model ID |", md)
+        self.assertGreater(count, 5)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,119 @@
+# ComfyUI-WanYou-API
+
+**Unified ComfyUI custom nodes for multimodal AI video & image generation via [lxmone.xyz](https://lxmone.xyz/) (万有引力 API)** — Seedance 2.5, Wan 3.0, MiniMax H3, Kling 4.0, Grok Imagine Video, GPT Image 2, Seedream 5.0 Pro, and Nano Banana with one API key.
+
+> 🔑 **Get your API Key:** [https://lxmone.xyz/](https://lxmone.xyz/) · 📖 **API Docs:** [https://lxmone.xyz/docs/](https://lxmone.xyz/docs/) · 🧩 **Live Model Plaza:** [https://lxmone.xyz/model-plaza](https://lxmone.xyz/model-plaza)  
+> 🎬 **Prefer a zero-code infinite canvas for AI short dramas & e-commerce videos?** Try **[WanYou Studio / 万有影力 (wyyl.pro)](https://wyyl.pro/)** ([Workflow Guides](https://wyyl.pro/guides/)).
+
+---
+
+## Why ComfyUI-WanYou-API?
+
+- **One API key for 80+ cloud models**: Switch between `seedance2.5-720s`, `wan3.0-video`, `minimax-h3-8s` / `15s` / `30s`, `kling-4.0`, `grok-imagine-video-1.5-fast`, `gpt-image-2`, `seedream-5.0-pro`, and `nana-banana-2.1` inside a single node graph.
+- **Automatic protocol translation**: Handles `lxmone.xyz` Protocol A (`/v1/videos`) and Protocol B (`/v1/videos/generations`), Seedance 2.5 native `assets` (`data_base64` + automatic `@image1` prompt tag injection), MiniMax H3 first/last frame parameters, and multipart image editing (`/v1/images/edits`) automatically.
+- **Zero-auth live model catalog**: Automatically refreshes available model dropdowns from `GET https://lxmone.xyz/api/v1/docs/model-catalog` (cached 60s, with safe offline fallback).
+- **Native shot-to-shot chaining**: `WanYouVideoGenerate` outputs both `preview_frames` and `last_frame` (`IMAGE` tensor) so you can wire Shot 1's last frame directly into Shot 2's `reference_image` for consistent short-drama continuity.
+- **Safe task resumption**: `WanYouVideoQuery` lets you resume polling and download an existing `task_id` without ever re-submitting or double-billing.
+
+---
+
+## Installation / 安装方式
+
+### Method 1: ComfyUI-Manager (Recommended)
+1. Open **ComfyUI-Manager** -> **Custom Nodes Manager**.
+2. Search for `WanYou` or `ComfyUI-WanYou-API`.
+3. Click **Install** and restart ComfyUI.
+
+### Method 2: Comfy CLI (Comfy Registry)
+```bash
+comfy node install comfyui-wanyou-api
+```
+
+### Method 3: Manual `git clone`
+```bash
+cd ComfyUI/custom_nodes
+git clone https://github.com/wyun100/ComfyUI-WanYou-API.git
+cd ComfyUI-WanYou-API
+pip install -r requirements.txt
+```
+Restart ComfyUI. All nodes appear under **`WanYou API (lxmone.xyz)`**.
+
+---
+
+## Configuration / 配置 API Key
+
+1. Register and create an API Key (`sk-...`) at **[https://lxmone.xyz/](https://lxmone.xyz/)** (万有引力 API 控制台).
+2. Configure your key in either way:
+   - **Recommended (Environment Variable):** Set `LXMONE_API_KEY=sk-...` before launching ComfyUI so your workflows never contain hardcoded secrets.
+   - **Per-Node Input:** Paste the key directly into the node's `api_key` field.
+3. `base_url` defaults to `https://lxmone.xyz/v1` and does not need to be changed.
+
+---
+
+## Nodes Included / 包含节点
+
+| Node Class | Display Name | What It Does |
+| :--- | :--- | :--- |
+| `WanYouVideoGenerate` | WanYou Video Generate · 万有引力视频生成 | Generates videos with Seedance 2.5, Wan 3.0, MiniMax H3, Kling 4.0, Grok Video; outputs `preview_frames`, `last_frame`, local `video_path`, `video_url`, and `task_id`. |
+| `WanYouImageGenerate` | WanYou Image Generate/Edit · 万有引力生图与多图编辑 | Text-to-image (`/v1/images/generations`) or 1–3 image multi-reference editing (`/v1/images/edits` multipart) with GPT Image 2, Seedream 5.0 Pro, Nano Banana. |
+| `WanYouVideoQuery` | WanYou Video Query · 万有引力视频任务查询与下载 | Queries or resumes polling an existing `task_id` and downloads the completed MP4 without re-billing. |
+| `WanYouModelCatalog` | WanYou Model Catalog · 万有引力在线模型目录 | Fetches the live available video/image/LLM model table from `lxmone.xyz` with zero authentication required. |
+
+---
+
+## Popular Models & Input Modes / 常用模型对照
+
+| Model ID | Purpose | Direct ComfyUI Tensor (`IMAGE`)? | Highlights |
+| :--- | :--- | :--- | :--- |
+| `seedance2.5-720s` | Video (720p, 5–30s) | Yes (native `assets` base64) | Best character & costume consistency, multi-reference `@image1` auto-tagging, audio output |
+| `seedance2.5-480s` | Video (480p, 5–30s) | Yes (native `assets` base64) | Fast, low-cost preview iteration before 720p final render |
+| `seedance2.5-720c` | Video (720p, 4–30s) | Yes (native `assets` base64) | 480p generation + AI MediaKit 720p super-resolution |
+| `wan3.0-video` | Video (480p–1080p, 4–30s) | Yes (data URL base64) | Strong action dynamics, cinematography & Chinese prompt fidelity |
+| `minimax-h3-8s` | Video (480p–2K, 2–8s) | Yes (supports `first_frame` + `last_frame`) | Native synced dialogue & sound effects, keyframe transition control |
+| `minimax-h3-15s` / `30s` | Video (720p, 15s / 30s) | Yes (data URL base64) | Long-take narrative shots with native audio |
+| `kling-4.0` / `seedance2.5d` | Video (720p–1080p) | HTTPS `reference_urls` only | High-motion rendering via public reference URLs |
+| `grok-imagine-video-1.5-fast` | Video (720p, 4–15s) | HTTPS `reference_urls` only | Protocol B (`/v1/videos/generations`), fast creative generation |
+| `gpt-image-2` / `gpt-image-2.6` | Image | Yes (up to 3 `IMAGE` inputs) | Text-to-image & high-precision multi-image editing |
+| `seedream-5.0-pro` | Image | Yes | High-detail character sheets & commercial posters |
+
+> **Tip:** Models that require public HTTPS URLs (`kling-4.0`, `wan3-720`, `grok-imagine-video-*`) will raise a clear validation message if you pass an inline ComfyUI tensor without URLs, guiding you to either fill `reference_urls` or switch to `seedance2.5-720s` / `wan3.0-video` / `minimax-h3-8s`.
+
+---
+
+## Example Workflow / 示例工作流
+
+Import [`examples/short_drama_two_shot_workflow.json`](./examples/short_drama_two_shot_workflow.json) directly into ComfyUI:
+
+```
+WanYouImageGenerate (gpt-image-2)
+        │  image
+        ▼
+WanYouVideoGenerate Shot 1 (seedance2.5-720s)
+        │  last_frame
+        ▼
+WanYouVideoGenerate Shot 2 (seedance2.5-720s)
+        │  preview_frames
+        ▼
+PreviewImage
+```
+
+---
+
+## 中文快速上手
+
+1. 前往 **万有引力 API（[https://lxmone.xyz/](https://lxmone.xyz/)）** 注册并创建 API Key（`sk-...`）。
+2. 在系统环境变量中配置 `LXMONE_API_KEY`，或在节点的 `api_key` 输入框中粘贴密钥（默认 `base_url` 已预填 `https://lxmone.xyz/v1`）。
+3. 拖入 `examples/short_drama_two_shot_workflow.json`，即可一键跑通「GPT Image 2 出角色设定图 -> Seedance 2.5 出第 1 镜 -> 尾帧自动衔接第 2 镜」短剧工作流。
+4. 如果不想折腾本地 ComfyUI 环境，也可以直接使用配套的在线无限画布创作工作台 **[万有影力（https://wyyl.pro/）](https://wyyl.pro/)**，开箱即用多模型对比、角色资产锁定和短剧分镜流水线。
+
+---
+
+## Development & Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## License
+
+MIT License — see [LICENSE](./LICENSE).
