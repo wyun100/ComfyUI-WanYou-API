@@ -1,8 +1,9 @@
 [project]
 name = "comfyui-wanyou-api"
-description = "Unified multimodal AI video (Seedance 2.5, Alibaba Wan 3.0, MiniMax H3 audio-video, Kling 4.0) and image (GPT Image 2, Seedream 5.0 Pro) custom nodes for ComfyUI powered by the lxmone.xyz API gateway."
-version = "0.1.0"
+description = "Unified AI video & image nodes via lxmone.xyz: Seedance 2.5 / 2.0 (即梦/豆包), Wan 3.0 (万相), MiniMax H3 (海螺), Kling 4.0 (可灵), Grok Video, GPT-Image-2 / GPT Image 2, Seedream 5.0 Pro, Nano Banana, live model catalog & shot chaining."
+version = "0.1.1"
 license = { file = "LICENSE" }
+keywords = ["seedance", "wan", "minimax-h3", "kling", "gpt-image-2", "seedream", "nano-banana", "video-generation", "image-generation"]
 dependencies = ["requests>=2.28.0", "Pillow>=9.5.0", "numpy>=1.24.0"]
 
 [project.urls]
@@ -12,5 +13,5 @@ Homepage = "https://lxmone.xyz/"
 
 [tool.comfy]
 PublisherId = "wyun100"
-DisplayName = "WanYou Multimodal Video & Image API (lxmone.xyz)"
+DisplayName = "WanYou Video & Image API (Seedance 2.5, Wan 3.0, MiniMax H3, Kling 4.0, GPT-Image-2)"
 Icon = ""
