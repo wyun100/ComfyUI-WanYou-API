@@ -91,6 +91,23 @@ Drag any `.json` file from [`examples/`](./examples/) directly into ComfyUI (cli
 | **[`ecommerce_one_to_three_video_pipeline.json`](./examples/ecommerce_one_to_three_video_pipeline.json)** | **16 nodes · 4 groups** | `gpt-image-2`, `seedream-5.0-pro`, `seedance2.5-720s`, `wan3.0-video`, `minimax-h3-8s` | **E-Commerce 1-to-3 Parallel Video Factory** (White-BG Product + Model -> 3 Commercial Keyframes -> 3 Parallel 9:16 Videos: Hook / Macro / Lifestyle) |
 | **[`short_drama_two_shot_workflow.json`](./examples/short_drama_two_shot_workflow.json)** | **4 nodes** | `gpt-image-2`, `seedance2.5-720s` | **Minimal Quickstart** — 30-second API Key test chaining Shot 1 `last_frame` directly into Shot 2 |
 
+### Visual Previews / 工作流节点全景预览
+
+#### 1. White-BG Product Photo -> 6-Screen E-Commerce Detail Page Suite (21 Nodes)
+[Download JSON (`ecommerce_white_bg_detail_page_suite.json`)](./examples/ecommerce_white_bg_detail_page_suite.json)
+
+![E-Commerce 6-Screen Detail Page Suite](https://raw.githubusercontent.com/wyun100/ComfyUI-WanYou-API/main/docs/images/workflow_detail_page_suite.png)
+
+#### 2. Studio AI Short-Drama 3-Model Director Pipeline (17 Nodes)
+[Download JSON (`studio_short_drama_director_pipeline.json`)](./examples/studio_short_drama_director_pipeline.json)
+
+![Studio AI Short-Drama Director Pipeline](https://raw.githubusercontent.com/wyun100/ComfyUI-WanYou-API/main/docs/images/workflow_short_drama_director.png)
+
+#### 3. E-Commerce 1-to-3 Parallel Video Pipeline (16 Nodes)
+[Download JSON (`ecommerce_one_to_three_video_pipeline.json`)](./examples/ecommerce_one_to_three_video_pipeline.json)
+
+![E-Commerce 1-to-3 Parallel Video Pipeline](https://raw.githubusercontent.com/wyun100/ComfyUI-WanYou-API/main/docs/images/workflow_ecom_one_to_three_video.png)
+
 ---
 
 ## 中文快速上手
