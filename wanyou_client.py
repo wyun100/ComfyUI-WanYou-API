@@ -8,17 +8,26 @@ from __future__ import annotations
 
 import base64
 import io
+import ipaddress
 import os
 import re
+import socket
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse, urlsplit
 
 import requests
 from PIL import Image
 
-DEFAULT_BASE_URL = "https://lxmone.xyz/v1"
+API_ORIGIN = "https://lxmone.xyz"
+DEFAULT_BASE_URL = f"{API_ORIGIN}/v1"
+CATALOG_URL = f"{API_ORIGIN}/api/v1/docs/model-catalog"
+KEY_FILE_NAME = "lxmone_api_key.txt"
+USER_AGENT = "comfyui-wanyou-api/0.1.4"
 CATALOG_CACHE_TTL_SEC = 60.0
+_TASK_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
+_API_SESSION = requests.Session()
+_API_SESSION.headers.update({"User-Agent": USER_AGENT})
 
 NATIVE_ASSETS_MODELS = frozenset({
     "seedance2.5-480",
@@ -99,28 +108,135 @@ FALLBACK_IMAGE_MODELS: List[Dict[str, Any]] = [
 _CATALOG_CACHE: Dict[str, Tuple[float, List[Dict[str, Any]]]] = {}
 
 
-def normalize_base_url(base_url: Optional[str]) -> str:
-    raw = (base_url or DEFAULT_BASE_URL).strip().rstrip("/")
-    if not raw:
-        return DEFAULT_BASE_URL
-    return raw
+def normalize_base_url(_base_url: Optional[str] = None) -> str:
+    """API calls are strictly pinned to https://lxmone.xyz/v1 to prevent workflow SSRF & key exfiltration."""
+    return DEFAULT_BASE_URL
 
 
-def catalog_url_from_base(base_url: Optional[str]) -> str:
-    parsed = urlparse(normalize_base_url(base_url))
-    origin = f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme and parsed.netloc else "https://lxmone.xyz"
-    return f"{origin}/api/v1/docs/model-catalog"
+def catalog_url_from_base(_base_url: Optional[str] = None) -> str:
+    return CATALOG_URL
 
 
-def resolve_api_key(api_key: Optional[str]) -> str:
-    key = (api_key or "").strip() or os.environ.get("LXMONE_API_KEY", "").strip()
-    if not key:
+def default_key_file_paths(extra_paths: Optional[List[str]] = None) -> List[str]:
+    paths: List[str] = []
+    for p in extra_paths or []:
+        if p and p not in paths:
+            paths.append(p)
+    repo_key = os.path.join(os.path.dirname(os.path.abspath(__file__)), KEY_FILE_NAME)
+    if repo_key not in paths:
+        paths.append(repo_key)
+    return paths
+
+
+def resolve_api_key(
+    api_key: Optional[str] = None,
+    key_paths: Optional[List[str]] = None,
+) -> str:
+    """Resolve lxmone.xyz API key from explicit node input or local lxmone_api_key.txt (no env reads)."""
+    explicit = (api_key or "").strip()
+    if explicit:
+        return explicit
+
+    candidates = default_key_file_paths(key_paths)
+    for path in candidates:
+        try:
+            with open(path, "r", encoding="utf-8") as fh:
+                for raw_line in fh:
+                    line = raw_line.strip()
+                    if line and not line.startswith("#"):
+                        return line
+        except OSError:
+            continue
+
+    hint_path = candidates[0] if candidates else KEY_FILE_NAME
+    raise ValueError(
+        f"Missing lxmone.xyz API key. Save your key on one line in '{hint_path}' "
+        f"(recommended so shared workflows stay secret-free) or paste it into the node's 'api_key' field. "
+        f"Get a key at https://lxmone.xyz/ "
+        f"(缺少万有引力 API 密钥，请将密钥单行写入 '{hint_path}' 或填入节点 api_key 字段，获取地址：https://lxmone.xyz/)"
+    )
+
+
+def validate_task_id(task_id: str) -> str:
+    tid = (task_id or "").strip()
+    if not _TASK_ID_RE.match(tid):
         raise ValueError(
-            "Missing lxmone.xyz API key. Provide it in the node 'api_key' field or set the "
-            "LXMONE_API_KEY environment variable. Get a key at https://lxmone.xyz/ "
-            "(缺少万有引力 API 密钥，请在节点 api_key 填入或设置环境变量 LXMONE_API_KEY，获取地址：https://lxmone.xyz/)"
+            f"Invalid task_id format: {task_id!r}. Only alphanumeric characters and '._:-' are allowed."
         )
-    return key
+    return tid
+
+
+def validate_public_https_url(url: str) -> str:
+    """Ensure a signed media download URL uses public HTTPS on port 443 and never targets private networks."""
+    text = str(url or "").strip()
+    parts = urlsplit(text)
+    try:
+        port = parts.port
+    except ValueError as exc:
+        raise ValueError(f"Invalid port in media URL: {text!r}") from exc
+
+    host = (parts.hostname or "").strip().lower()
+    if (
+        parts.scheme != "https"
+        or not host
+        or parts.username
+        or parts.password
+        or port not in (None, 443)
+    ):
+        raise ValueError(
+            f"Refused non-HTTPS or unsafe media URL (expected public https:// on port 443): {text!r}"
+        )
+
+    try:
+        addr_infos = socket.getaddrinfo(host, port or 443, proto=socket.IPPROTO_TCP)
+    except OSError as exc:
+        raise ValueError(f"Could not resolve media host {host!r}: {exc}") from exc
+
+    if not addr_infos:
+        raise ValueError(f"No IP addresses resolved for media host {host!r}")
+
+    for info in addr_infos:
+        ip_str = info[4][0]
+        ip_obj = ipaddress.ip_address(ip_str)
+        if (
+            not ip_obj.is_global
+            or ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+            or ip_obj.is_unspecified
+        ):
+            raise ValueError(
+                f"Refused media download from non-public IP address ({ip_str}) for host {host!r}"
+            )
+    return text
+
+
+def download_public_media(
+    url: str,
+    timeout: float = 300.0,
+    max_redirects: int = 3,
+) -> bytes:
+    """Download public signed media bytes over verified public HTTPS without forwarding API credentials."""
+    current = validate_public_https_url(url)
+    media_session = requests.Session()
+    media_session.headers.update({"User-Agent": USER_AGENT})
+    try:
+        for _ in range(max_redirects + 1):
+            resp = media_session.get(current, timeout=timeout, allow_redirects=False)
+            if resp.status_code in (301, 302, 303, 307, 308):
+                loc = (resp.headers.get("Location") or "").strip()
+                if not loc:
+                    raise RuntimeError(f"Media redirect missing Location header (HTTP {resp.status_code})")
+                current = validate_public_https_url(urljoin(current, loc))
+                continue
+            if not resp.ok:
+                raise RuntimeError(f"Media download failed (HTTP {resp.status_code}): {resp.text[:300]}")
+            return resp.content
+        raise RuntimeError(f"Too many redirects while downloading media from {url!r}")
+    finally:
+        media_session.close()
 
 
 def fetch_model_catalog(
@@ -137,7 +253,12 @@ def fetch_model_catalog(
             return cached
 
     try:
-        resp = requests.get(url, timeout=timeout, headers={"Accept": "application/json"})
+        resp = _API_SESSION.get(
+            url,
+            timeout=timeout,
+            headers={"Accept": "application/json"},
+            allow_redirects=False,
+        )
         resp.raise_for_status()
         body = resp.json()
         payload = body.get("data") if isinstance(body, dict) and isinstance(body.get("data"), dict) else body
@@ -466,11 +587,17 @@ def query_video_task(
     base_url: Optional[str] = None,
     timeout: float = 60.0,
 ) -> Dict[str, Any]:
+    safe_tid = validate_task_id(task_id)
     base = normalize_base_url(base_url)
     headers = {"Authorization": f"Bearer {api_key}"}
-    resp = requests.get(f"{base}/videos/{task_id}", headers=headers, timeout=timeout)
+    resp = _API_SESSION.get(
+        f"{base}/videos/{safe_tid}",
+        headers=headers,
+        timeout=timeout,
+        allow_redirects=False,
+    )
     if not resp.ok:
-        raise RuntimeError(f"Query video task {task_id} failed (HTTP {resp.status_code}): {resp.text[:500]}")
+        raise RuntimeError(f"Query video task {safe_tid} failed (HTTP {resp.status_code}): {resp.text[:500]}")
     return resp.json()
 
 
@@ -481,21 +608,32 @@ def download_video_bytes(
     direct_url: str = "",
     timeout: float = 600.0,
 ) -> bytes:
-    """Download completed MP4 from direct signed URL or authenticated /v1/videos/{id}/content."""
+    """Download completed MP4 from verified public signed URL or authenticated /v1/videos/{id}/content."""
+    safe_tid = validate_task_id(task_id)
     base = normalize_base_url(base_url)
     headers = {"Authorization": f"Bearer {api_key}"}
 
-    if direct_url and direct_url.startswith(("http://", "https://")) and not direct_url.endswith("/content"):
+    if direct_url and direct_url.startswith("https://") and not direct_url.endswith("/content"):
         try:
-            r = requests.get(direct_url, timeout=timeout)
-            if r.ok and len(r.content) > 1024:
-                return r.content
+            data = download_public_media(direct_url, timeout=timeout)
+            if len(data) > 1024:
+                return data
         except Exception:
             pass
 
-    resp = requests.get(f"{base}/videos/{task_id}/content", headers=headers, timeout=timeout)
+    resp = _API_SESSION.get(
+        f"{base}/videos/{safe_tid}/content",
+        headers=headers,
+        timeout=timeout,
+        allow_redirects=False,
+    )
+    if resp.status_code in (301, 302, 303, 307, 308):
+        loc = (resp.headers.get("Location") or "").strip()
+        if not loc:
+            raise RuntimeError(f"Download video {safe_tid} redirect missing Location header")
+        return download_public_media(urljoin(f"{base}/videos/{safe_tid}/content", loc), timeout=timeout)
     if not resp.ok:
-        raise RuntimeError(f"Download video {task_id} failed (HTTP {resp.status_code}): {resp.text[:500]}")
+        raise RuntimeError(f"Download video {safe_tid} failed (HTTP {resp.status_code}): {resp.text[:500]}")
     return resp.content
 
 
@@ -509,17 +647,25 @@ def submit_and_poll_video(
     progress_callback: Optional[Callable[[int, int], None]] = None,
 ) -> Tuple[str, Dict[str, Any], bytes, str]:
     """Submit video task, poll until completed, and download MP4 bytes."""
+    if endpoint_path not in ("/videos", "/videos/generations"):
+        raise ValueError(f"Unsupported video endpoint path: {endpoint_path!r}")
     base = normalize_base_url(base_url)
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
-    created = requests.post(f"{base}{endpoint_path}", headers=headers, json=payload, timeout=120)
+    created = _API_SESSION.post(
+        f"{base}{endpoint_path}",
+        headers=headers,
+        json=payload,
+        timeout=120,
+        allow_redirects=False,
+    )
     if not created.ok:
         raise RuntimeError(
             f"Video submission failed (HTTP {created.status_code}): {created.text[:600]}"
         )
-    task_id = extract_task_id(created.json())
+    task_id = validate_task_id(extract_task_id(created.json()))
 
     task_data = poll_video_until_complete(
         task_id=task_id,
@@ -547,6 +693,7 @@ def poll_video_until_complete(
     max_wait_sec: float = 1200.0,
     progress_callback: Optional[Callable[[int, int], None]] = None,
 ) -> Dict[str, Any]:
+    safe_tid = validate_task_id(task_id)
     base = normalize_base_url(base_url)
     headers = {"Authorization": f"Bearer {api_key}"}
     deadline = time.time() + max_wait_sec
@@ -554,10 +701,15 @@ def poll_video_until_complete(
     while True:
         if time.time() > deadline:
             raise TimeoutError(
-                f"Polling timed out for task_id={task_id}. Do NOT re-submit blindly; "
+                f"Polling timed out for task_id={safe_tid}. Do NOT re-submit blindly; "
                 f"use WanYouVideoQuery with this task_id to check status later."
             )
-        resp = requests.get(f"{base}/videos/{task_id}", headers=headers, timeout=60)
+        resp = _API_SESSION.get(
+            f"{base}/videos/{safe_tid}",
+            headers=headers,
+            timeout=60,
+            allow_redirects=False,
+        )
         if resp.status_code == 429:
             retry_after = int(resp.headers.get("Retry-After", "15") or "15")
             time.sleep(max(5, retry_after))
@@ -566,7 +718,7 @@ def poll_video_until_complete(
             time.sleep(poll_interval)
             continue
         if not resp.ok:
-            raise RuntimeError(f"Query task {task_id} failed (HTTP {resp.status_code}): {resp.text[:500]}")
+            raise RuntimeError(f"Query task {safe_tid} failed (HTTP {resp.status_code}): {resp.text[:500]}")
 
         task_data = resp.json()
         status = str(task_data.get("status", "")).strip().lower()
@@ -581,10 +733,10 @@ def poll_video_until_complete(
         if status == "failed":
             err = task_data.get("error")
             msg = err.get("message") if isinstance(err, dict) else str(err or "unknown error")
-            raise RuntimeError(f"Video task {task_id} failed: {msg}")
+            raise RuntimeError(f"Video task {safe_tid} failed: {msg}")
         if status == "unverified":
             raise RuntimeError(
-                f"Video task {task_id} returned status 'unverified'. Save this task_id and check your "
+                f"Video task {safe_tid} returned status 'unverified'. Save this task_id and check your "
                 f"lxmone.xyz dashboard before retrying."
             )
         time.sleep(poll_interval)
@@ -612,11 +764,12 @@ def generate_or_edit_image(
             "n": 1,
             "response_format": "url",
         }
-        resp = requests.post(
+        resp = _API_SESSION.post(
             f"{base}/images/generations",
             headers={**headers, "Content-Type": "application/json"},
             json=payload,
             timeout=timeout,
+            allow_redirects=False,
         )
     else:
         field_name = "image" if model_name.strip().lower() == "gpt-image-2a" and len(src) == 1 else "image[]"
@@ -630,12 +783,13 @@ def generate_or_edit_image(
             "size": size,
             "n": "1",
         }
-        resp = requests.post(
+        resp = _API_SESSION.post(
             f"{base}/images/edits",
             headers=headers,
             data=form_data,
             files=files,
             timeout=timeout,
+            allow_redirects=False,
         )
 
     if not resp.ok:
@@ -654,6 +808,5 @@ def generate_or_edit_image(
     if not img_url:
         raise RuntimeError(f"No url or b64_json in image response: {body}")
 
-    dl = requests.get(img_url, timeout=120)
-    dl.raise_for_status()
-    return Image.open(io.BytesIO(dl.content)).convert("RGB"), img_url
+    img_bytes = download_public_media(img_url, timeout=120.0)
+    return Image.open(io.BytesIO(img_bytes)).convert("RGB"), img_url

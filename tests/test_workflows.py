@@ -81,15 +81,13 @@ class TestExampleWorkflows(unittest.TestCase):
 
                 if ntype == "WanYouImageGenerate":
                     wv = n["widgets_values"]
-                    self.assertEqual(len(wv), 6, f"{filename}: bad WanYouImageGenerate widgets_values")
+                    self.assertEqual(len(wv), 5, f"{filename}: bad WanYouImageGenerate widgets_values")
                     self.assertIn(wv[2], valid_img_sizes, f"{filename}: invalid image size {wv[2]}")
-                    self.assertEqual(wv[4], "https://lxmone.xyz/v1")
                 elif ntype == "WanYouVideoGenerate":
                     wv = n["widgets_values"]
-                    self.assertEqual(len(wv), 9, f"{filename}: bad WanYouVideoGenerate widgets_values")
+                    self.assertEqual(len(wv), 8, f"{filename}: bad WanYouVideoGenerate widgets_values")
                     self.assertIn(wv[2], valid_aspect_ratios, f"{filename}: invalid aspect_ratio {wv[2]}")
                     self.assertIn(wv[3], valid_resolutions, f"{filename}: invalid resolution {wv[3]}")
-                    self.assertEqual(wv[7], "https://lxmone.xyz/v1")
 
             for i in range(len(rects)):
                 id1, t1, x1a, y1a, x1b, y1b = rects[i]

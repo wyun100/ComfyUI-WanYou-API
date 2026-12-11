@@ -4,9 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
-import subprocess
-import tempfile
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -30,7 +27,7 @@ except ImportError:
 
 try:
     from .wanyou_client import (
-        DEFAULT_BASE_URL,
+        KEY_FILE_NAME,
         build_video_request,
         download_video_bytes,
         extract_video_url,
@@ -47,7 +44,7 @@ try:
     )
 except ImportError:
     from wanyou_client import (
-        DEFAULT_BASE_URL,
+        KEY_FILE_NAME,
         build_video_request,
         download_video_bytes,
         extract_video_url,
@@ -64,6 +61,20 @@ except ImportError:
     )
 
 CATEGORY = "WanYou API (lxmone.xyz)"
+
+
+def _candidate_key_paths() -> List[str]:
+    """Candidate locations for lxmone_api_key.txt (ComfyUI user folder first, then pack folder)."""
+    paths: List[str] = []
+    if folder_paths is not None and hasattr(folder_paths, "get_user_directory"):
+        try:
+            user_dir = folder_paths.get_user_directory()
+            if user_dir:
+                paths.append(os.path.join(user_dir, KEY_FILE_NAME))
+        except Exception:
+            pass
+    paths.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), KEY_FILE_NAME))
+    return paths
 
 
 def _tensor_to_pil_list(image_tensor: Any) -> List[Image.Image]:
@@ -100,8 +111,26 @@ def _get_video_output_dir() -> str:
 
 
 def _extract_preview_frames(video_path: str, max_frames: int = 16) -> Tuple[List[Image.Image], Image.Image]:
-    """Extract evenly sampled preview frames + final frame for seamless shot chaining."""
-    # 1. Try OpenCV if available
+    """Extract evenly sampled preview frames + final frame in pure Python."""
+    # 1. Try PyAV (shipped with standard ComfyUI environments)
+    try:
+        import av  # type: ignore[import-not-found]
+
+        decoded: List[Image.Image] = []
+        with av.open(video_path) as container:
+            stream = next((s for s in container.streams if s.type == "video"), None)
+            if stream is not None:
+                for frame in container.decode(stream):
+                    decoded.append(frame.to_image().convert("RGB"))
+        if decoded:
+            total = len(decoded)
+            indices = sorted(set(int(i) for i in np.linspace(0, max(0, total - 1), min(max_frames, total))))
+            sampled = [decoded[idx] for idx in indices]
+            return sampled, decoded[-1]
+    except Exception:
+        pass
+
+    # 2. Try OpenCV if available
     try:
         import cv2  # type: ignore[import-not-found]
 
@@ -122,27 +151,21 @@ def _extract_preview_frames(video_path: str, max_frames: int = 16) -> Tuple[List
     except Exception:
         pass
 
-    # 2. Try ffmpeg CLI fallback
-    ffmpeg_bin = shutil.which("ffmpeg")
-    if ffmpeg_bin:
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                pattern = os.path.join(tmp, "frame_%03d.jpg")
-                subprocess.run(
-                    [ffmpeg_bin, "-y", "-i", video_path, "-vf", "fps=1", "-vframes", str(max_frames), pattern],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    timeout=30,
-                    check=False,
-                )
-                files = sorted(f for f in os.listdir(tmp) if f.endswith(".jpg"))
-                frames = [Image.open(os.path.join(tmp, f)).convert("RGB") for f in files]
-                if frames:
-                    return frames, frames[-1]
-        except Exception:
-            pass
+    # 3. Try imageio.v3 if available
+    try:
+        import imageio.v3 as iio  # type: ignore[import-not-found]
 
-    # 3. Graceful fallback placeholder if no local video decoder is installed
+        raw_frames = list(iio.imiter(video_path))
+        if raw_frames:
+            total = len(raw_frames)
+            indices = sorted(set(int(i) for i in np.linspace(0, max(0, total - 1), min(max_frames, total))))
+            sampled = [Image.fromarray(np.asarray(raw_frames[idx], dtype=np.uint8)).convert("RGB") for idx in indices]
+            last_img = Image.fromarray(np.asarray(raw_frames[-1], dtype=np.uint8)).convert("RGB")
+            return sampled, last_img
+    except Exception:
+        pass
+
+    # 4. Graceful fallback placeholder if no local video decoder is installed
     placeholder = Image.new("RGB", (640, 360), color=(20, 24, 34))
     return [placeholder], placeholder
 
@@ -199,10 +222,9 @@ class WanYouVideoGenerate:
                     "STRING",
                     {
                         "default": "",
-                        "placeholder": "sk-... (or set env LXMONE_API_KEY; get key at https://lxmone.xyz/)",
+                        "placeholder": "sk-... (or save in ComfyUI/user/lxmone_api_key.txt; get key at https://lxmone.xyz/)",
                     },
                 ),
-                "base_url": ("STRING", {"default": DEFAULT_BASE_URL}),
                 "model_override": (
                     "STRING",
                     {"default": "", "placeholder": "Optional exact model ID override from lxmone.xyz/model-plaza"},
@@ -227,12 +249,11 @@ class WanYouVideoGenerate:
         last_frame_image: Any = None,
         reference_urls: str = "",
         api_key: str = "",
-        base_url: str = DEFAULT_BASE_URL,
         model_override: str = "",
     ) -> Tuple[Any, Any, str, str, str]:
-        resolved_key = resolve_api_key(api_key)
+        resolved_key = resolve_api_key(api_key, key_paths=_candidate_key_paths())
         active_model = model_override.strip() or model
-        catalog_entry = find_catalog_entry(active_model, base_url=base_url)
+        catalog_entry = find_catalog_entry(active_model)
 
         pil_refs = _tensor_to_pil_list(reference_image)
         b64_refs = [pil_to_jpeg_base64(img) for img in pil_refs]
@@ -265,7 +286,6 @@ class WanYouVideoGenerate:
             endpoint_path=endpoint_path,
             payload=payload,
             api_key=resolved_key,
-            base_url=base_url,
             progress_callback=_on_progress,
         )
         video_path, frames_tensor, last_frame_tensor = _save_video_and_extract(
@@ -302,10 +322,9 @@ class WanYouImageGenerate:
                     "STRING",
                     {
                         "default": "",
-                        "placeholder": "sk-... (or set env LXMONE_API_KEY; get key at https://lxmone.xyz/)",
+                        "placeholder": "sk-... (or save in ComfyUI/user/lxmone_api_key.txt; get key at https://lxmone.xyz/)",
                     },
                 ),
-                "base_url": ("STRING", {"default": DEFAULT_BASE_URL}),
                 "model_override": ("STRING", {"default": ""}),
             },
         }
@@ -324,10 +343,9 @@ class WanYouImageGenerate:
         image_2: Any = None,
         image_3: Any = None,
         api_key: str = "",
-        base_url: str = DEFAULT_BASE_URL,
         model_override: str = "",
     ) -> Tuple[Any, str]:
-        resolved_key = resolve_api_key(api_key)
+        resolved_key = resolve_api_key(api_key, key_paths=_candidate_key_paths())
         active_model = model_override.strip() or model
 
         sources: List[Image.Image] = []
@@ -342,7 +360,6 @@ class WanYouImageGenerate:
             api_key=resolved_key,
             size=size,
             source_images=sources,
-            base_url=base_url,
         )
         return _pil_list_to_tensor([pil_out]), img_url
 
@@ -358,8 +375,13 @@ class WanYouVideoQuery:
                 "wait_until_complete": ("BOOLEAN", {"default": True}),
             },
             "optional": {
-                "api_key": ("STRING", {"default": ""}),
-                "base_url": ("STRING", {"default": DEFAULT_BASE_URL}),
+                "api_key": (
+                    "STRING",
+                    {
+                        "default": "",
+                        "placeholder": "sk-... (or save in ComfyUI/user/lxmone_api_key.txt)",
+                    },
+                ),
             },
         }
 
@@ -373,16 +395,15 @@ class WanYouVideoQuery:
         task_id: str,
         wait_until_complete: bool = True,
         api_key: str = "",
-        base_url: str = DEFAULT_BASE_URL,
     ) -> Tuple[Any, Any, str, str, str]:
         tid = task_id.strip()
         if not tid:
             raise ValueError("task_id is required")
-        resolved_key = resolve_api_key(api_key)
+        resolved_key = resolve_api_key(api_key, key_paths=_candidate_key_paths())
         if wait_until_complete:
-            task_data = poll_video_until_complete(task_id=tid, api_key=resolved_key, base_url=base_url)
+            task_data = poll_video_until_complete(task_id=tid, api_key=resolved_key)
         else:
-            task_data = query_video_task(task_id=tid, api_key=resolved_key, base_url=base_url)
+            task_data = query_video_task(task_id=tid, api_key=resolved_key)
 
         status = str(task_data.get("status", "")).lower()
         video_url = extract_video_url(task_data)
@@ -390,7 +411,6 @@ class WanYouVideoQuery:
             video_bytes = download_video_bytes(
                 task_id=tid,
                 api_key=resolved_key,
-                base_url=base_url,
                 direct_url=video_url,
             )
             video_path, frames_t, last_t = _save_video_and_extract(
@@ -413,9 +433,6 @@ class WanYouModelCatalog:
             "required": {
                 "purpose_filter": (["video", "image", "language", "all"], {"default": "video"}),
             },
-            "optional": {
-                "base_url": ("STRING", {"default": DEFAULT_BASE_URL}),
-            },
         }
 
     RETURN_TYPES = ("STRING", "INT")
@@ -423,8 +440,8 @@ class WanYouModelCatalog:
     FUNCTION = "list_models"
     CATEGORY = CATEGORY
 
-    def list_models(self, purpose_filter: str = "video", base_url: str = DEFAULT_BASE_URL) -> Tuple[str, int]:
-        models = fetch_model_catalog(base_url=base_url, force_refresh=True)
+    def list_models(self, purpose_filter: str = "video") -> Tuple[str, int]:
+        models = fetch_model_catalog(force_refresh=True)
         if purpose_filter != "all":
             models = [m for m in models if m.get("purpose") == purpose_filter]
         lines = [

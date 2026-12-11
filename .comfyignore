@@ -1,0 +1,6 @@
+tests/
+.github/
+docs/
+__pycache__/
+*.pyc
+lxmone_api_key.txt

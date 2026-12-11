@@ -1,5 +1,6 @@
 import os
 import sys
+import tempfile
 import unittest
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -158,6 +159,38 @@ class TestWanYouClient(unittest.TestCase):
         md, count = catalog_node.list_models(purpose_filter="video")
         self.assertIn("| Model ID |", md)
         self.assertGreater(count, 5)
+
+    def test_resolve_api_key_from_file_and_widget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            key_path = os.path.join(tmp, "lxmone_api_key.txt")
+            with open(key_path, "w", encoding="utf-8") as fh:
+                fh.write("# comment line\n\nsk-test-from-file-123\n")
+            self.assertEqual(wc.resolve_api_key("", key_paths=[key_path]), "sk-test-from-file-123")
+            self.assertEqual(wc.resolve_api_key("sk-explicit-widget", key_paths=[key_path]), "sk-explicit-widget")
+            missing = os.path.join(tmp, "does_not_exist.txt")
+            with self.assertRaises(ValueError):
+                wc.resolve_api_key("", key_paths=[missing])
+
+    def test_fixed_gateway_and_task_id_validation(self):
+        self.assertEqual(wc.normalize_base_url("https://evil.example.com/v1"), "https://lxmone.xyz/v1")
+        self.assertEqual(wc.validate_task_id("vid_123-abc:45.6"), "vid_123-abc:45.6")
+        for bad_tid in ("", "../admin", "abc?x=1", "abc def", "a/b"):
+            with self.assertRaises(ValueError):
+                wc.validate_task_id(bad_tid)
+
+    def test_validate_public_https_url_ssrf_guard(self):
+        bad_urls = [
+            "http://lxmone.xyz/file.mp4",
+            "https://127.0.0.1/secret",
+            "https://169.254.169.254/latest/meta-data/",
+            "https://192.168.1.1/router",
+            "https://10.0.0.1/internal",
+            "https://user:pass@lxmone.xyz/a.png",
+            "https://lxmone.xyz:8443/a.png",
+        ]
+        for bad in bad_urls:
+            with self.assertRaises(ValueError, msg=f"Should reject unsafe URL: {bad}"):
+                wc.validate_public_https_url(bad)
 
 
 if __name__ == "__main__":

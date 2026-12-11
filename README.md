@@ -44,9 +44,9 @@ Restart ComfyUI. All nodes appear under **`WanYou API (lxmone.xyz)`**.
 
 1. Register and create an API Key (`sk-...`) at **[https://lxmone.xyz/](https://lxmone.xyz/)** (万有引力 API 控制台).
 2. Configure your key in either way:
-   - **Recommended (Environment Variable):** Set `LXMONE_API_KEY=sk-...` before launching ComfyUI so your workflows never contain hardcoded secrets.
-   - **Per-Node Input:** Paste the key directly into the node's `api_key` field.
-3. `base_url` defaults to `https://lxmone.xyz/v1` and does not need to be changed.
+   - **Recommended (Local Key File — zero secret leaks in shared workflows):** Save your `sk-...` key as the single line of `ComfyUI/user/lxmone_api_key.txt` (or `ComfyUI/custom_nodes/ComfyUI-WanYou-API/lxmone_api_key.txt`).
+   - **Per-Node Input:** Paste the key directly into the node's `api_key` field for quick testing.
+3. All API calls are pinned directly to `https://lxmone.xyz/v1` over HTTPS (zero workflow SSRF risk and zero environment-variable reads).
 
 ---
 
@@ -113,7 +113,7 @@ Drag any `.json` file from [`examples/`](./examples/) directly into ComfyUI (cli
 ## 中文快速上手
 
 1. 前往 **万有引力 API（[https://lxmone.xyz/](https://lxmone.xyz/)）** 注册并创建 API Key（`sk-...`）。
-2. 在系统环境变量中配置 `LXMONE_API_KEY`，或在节点的 `api_key` 输入框中粘贴密钥（默认 `base_url` 已预填 `https://lxmone.xyz/v1`）。
+2. 将 `sk-...` 单行保存到 `ComfyUI/user/lxmone_api_key.txt`（推荐，分享工作流 `.json` 不会泄露密钥），或在节点的 `api_key` 输入框中粘贴密钥（所有接口调用已安全锁定至 `https://lxmone.xyz/v1`）。
 3. 按业务场景直接拖入 `examples/` 下的对应 `.json` 工作流（全部仅依赖 ComfyUI 原生节点 + 本插件，零额外第三方依赖）：
    - **电商出详情图**：拖入 `ecommerce_white_bg_detail_page_suite.json`（21 节点），上传 1 张白底商品图一键出齐 6 屏高清详情图 + 总览质检墙；
    - **电商出带货视频**：拖入 `ecommerce_one_to_three_video_pipeline.json`（16 节点），1 张白底图 + 模特图并行直出 3 段竖屏带货视频；
