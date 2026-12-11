@@ -82,14 +82,17 @@ Restart ComfyUI. All nodes appear under **`WanYou API (lxmone.xyz)`**.
 
 ## Ready-to-Use Example Workflows / 现成商业工作流（拖入即用）
 
-Drag any `.json` file from [`examples/`](./examples/) directly into ComfyUI (click **Install Missing Custom Nodes** if not yet installed):
+> 📦 **1-Click Pure-English Workflow Bundle (`v0.1.4`, 4 Pure-English JSONs + 3 HD Architecture Diagrams, 0 Chinese chars):**  
+> **[Download `ComfyUI-WanYou-4-Studio-Workflows.zip`](https://github.com/wyun100/ComfyUI-WanYou-API/releases/download/v0.1.4/ComfyUI-WanYou-4-Studio-Workflows.zip)** · Browse individual files: **[Pure-English `examples_en/`](./examples_en/)** | **[中文版 `examples/`](./examples/)**
+
+Drag any `.json` file from [`examples_en/`](./examples_en/) (Pure English) or [`examples/`](./examples/) (Chinese) directly into ComfyUI (click **Install Missing Custom Nodes** if not yet installed):
 
 | Workflow File | Scale | Models Used | Best For |
 | :--- | :--- | :--- | :--- |
-| **[`ecommerce_white_bg_detail_page_suite.json`](./examples/ecommerce_white_bg_detail_page_suite.json)** | **21 nodes · 4 groups** | `gpt-image-2`, `seedream-5.0-pro` | **1 White-BG Product Photo -> Complete 6-Screen E-Commerce Detail Page Suite** (Hero KV, Model Wear, Macro Craft, Lifestyle Scene, 3-Angle Spec, Giftbox Unboxing + Master Consistency Wall) |
-| **[`studio_short_drama_director_pipeline.json`](./examples/studio_short_drama_director_pipeline.json)** | **17 nodes · 4 groups** | `gpt-image-2`, `seedream-5.0-pro`, `seedance2.5-720s`, `wan3.0-video`, `minimax-h3-8s` | **Studio AI Short-Drama Director Pipeline** (3-Asset Character+Scene Fusion -> Seedance 2.5 Face-Lock Shot -> Wan 3.0 Action Chase Shot -> MiniMax H3 First/Last Frame Dialogue & SFX Shot) |
-| **[`ecommerce_one_to_three_video_pipeline.json`](./examples/ecommerce_one_to_three_video_pipeline.json)** | **16 nodes · 4 groups** | `gpt-image-2`, `seedream-5.0-pro`, `seedance2.5-720s`, `wan3.0-video`, `minimax-h3-8s` | **E-Commerce 1-to-3 Parallel Video Factory** (White-BG Product + Model -> 3 Commercial Keyframes -> 3 Parallel 9:16 Videos: Hook / Macro / Lifestyle) |
-| **[`short_drama_two_shot_workflow.json`](./examples/short_drama_two_shot_workflow.json)** | **4 nodes** | `gpt-image-2`, `seedance2.5-720s` | **Minimal Quickstart** — 30-second API Key test chaining Shot 1 `last_frame` directly into Shot 2 |
+| **`ecommerce_white_bg_detail_page_suite.json`** ([English](./examples_en/ecommerce_white_bg_detail_page_suite.json) · [中文](./examples/ecommerce_white_bg_detail_page_suite.json)) | **21 nodes · 4 groups** | `gpt-image-2`, `seedream-5.0-pro` | **1 White-BG Product Photo -> Complete 6-Screen E-Commerce Detail Page Suite** (Hero KV, Model Wear, Macro Craft, Lifestyle Scene, 3-Angle Spec, Giftbox Unboxing + Master Consistency Wall) |
+| **`studio_short_drama_director_pipeline.json`** ([English](./examples_en/studio_short_drama_director_pipeline.json) · [中文](./examples/studio_short_drama_director_pipeline.json)) | **17 nodes · 4 groups** | `gpt-image-2`, `seedream-5.0-pro`, `seedance2.5-720s`, `wan3.0-video`, `minimax-h3-8s` | **Studio AI Short-Drama Director Pipeline** (3-Asset Character+Scene Fusion -> Seedance 2.5 Face-Lock Shot -> Wan 3.0 Action Chase Shot -> MiniMax H3 First/Last Frame Dialogue & SFX Shot) |
+| **`ecommerce_one_to_three_video_pipeline.json`** ([English](./examples_en/ecommerce_one_to_three_video_pipeline.json) · [中文](./examples/ecommerce_one_to_three_video_pipeline.json)) | **16 nodes · 4 groups** | `gpt-image-2`, `seedream-5.0-pro`, `seedance2.5-720s`, `wan3.0-video`, `minimax-h3-8s` | **E-Commerce 1-to-3 Parallel Video Factory** (White-BG Product + Model -> 3 Commercial Keyframes -> 3 Parallel 9:16 Videos: Hook / Macro / Lifestyle) |
+| **`short_drama_two_shot_workflow.json`** ([English](./examples_en/short_drama_two_shot_workflow.json) · [中文](./examples/short_drama_two_shot_workflow.json)) | **4 nodes** | `gpt-image-2`, `seedance2.5-720s` | **Minimal Quickstart** — 30-second API Key test chaining Shot 1 `last_frame` directly into Shot 2 |
 
 ### Visual Previews / 工作流节点全景预览
 

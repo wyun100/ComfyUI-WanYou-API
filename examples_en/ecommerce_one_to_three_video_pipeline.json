@@ -1,0 +1,889 @@
+{
+  "last_node_id": 16,
+  "last_link_id": 14,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        65,
+        110
+      ],
+      "size": [
+        370,
+        260
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "1-to-3 E-Commerce Video Pipeline - Quick Guide",
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "[1 White-Background Product Photo + 1 Model Photo -> 3 Parallel 9:16 Commercial Videos]\n\n- Track A (Seedance 2.5): High-retention 3-second opening hook with handheld model interaction and strict identity/product lock.\n- Track B (Wan 3.0): Cinematic macro orbital push-in highlighting material texture and craftsmanship.\n- Track C (MiniMax H3): Sunlit lifestyle wear/usage scene with native ambient soundscape.\nAPI Key (save to ComfyUI/user/lxmone_api_key.txt or paste into node): https://lxmone.xyz/docs/\nOnline Infinite Canvas: https://wyyl.pro/"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        75,
+        420
+      ],
+      "size": [
+        340,
+        320
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1,
+            3,
+            4
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "Upload White-Bg Product Photo",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "product_white_bg.png",
+        "image"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        75,
+        800
+      ],
+      "size": [
+        340,
+        320
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2,
+            5
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "Upload Real Model Reference",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "model_reference.png",
+        "image"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        535,
+        115
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            6,
+            9
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "Cam A Keyframe - Model Handheld Hook",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "gpt-image-2",
+        "Strictly preserve the exact shape, colorway, and logo details of the product in image 1. A commercial fashion model from image 2 smiles while holding and presenting the product in a bright, softly lit modern studio, medium close-up composition, crisp focus centered on the product, high-CTR e-commerce hero frame.",
+        "1024x1536",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": 5,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        535,
+        495
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            7,
+            10
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "Cam B Keyframe - Macro Texture Hero",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "seedream-5.0-pro",
+        "Faithfully reproduce every material detail and craft texture of the product in image 1, placed on a dark rippled stone plinth with commercial macro studio lighting, crystal water droplets and refined specular rim highlights, vertical 9:16 luxury commercial photography.",
+        "1024x1536",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": 6,
+      "type": "WanYouImageGenerate",
+      "pos": [
+        535,
+        875
+      ],
+      "size": [
+        430,
+        320
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            8,
+            11
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "image_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "Cam C Keyframe - Sunlit Lifestyle Scene",
+      "properties": {
+        "Node name for S&R": "WanYouImageGenerate"
+      },
+      "widgets_values": [
+        "gpt-image-2",
+        "Strictly preserve the product design from image 1 while the model from image 2 naturally uses and showcases the product beside a sunlit French cafe window in the afternoon, warm natural window light, gentle bokeh background, authentic editorial lifestyle aesthetic.",
+        "1024x1536",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": 7,
+      "type": "WanYouVideoGenerate",
+      "pos": [
+        1075,
+        110
+      ],
+      "size": [
+        450,
+        410
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reference_image",
+          "type": "IMAGE",
+          "link": 6
+        },
+        {
+          "name": "last_frame_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview_frames",
+          "type": "IMAGE",
+          "links": [
+            12
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 4
+        }
+      ],
+      "title": "Video A (Seedance 2.5) - 3s Opening Hook",
+      "properties": {
+        "Node name for S&R": "WanYouVideoGenerate"
+      },
+      "widgets_values": [
+        "seedance2.5-720s",
+        "Using @image1 as reference, keep the product appearance and the model's facial identity strictly consistent. The model naturally lifts and tilts the product slightly toward the lens to showcase details while smiling and nodding gently, smooth soft studio lighting, crisp engaging pacing.",
+        "9:16",
+        "720p",
+        8,
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": 8,
+      "type": "WanYouVideoGenerate",
+      "pos": [
+        1075,
+        560
+      ],
+      "size": [
+        450,
+        410
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reference_image",
+          "type": "IMAGE",
+          "link": 7
+        },
+        {
+          "name": "last_frame_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview_frames",
+          "type": "IMAGE",
+          "links": [
+            13
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 4
+        }
+      ],
+      "title": "Video B (Wan 3.0) - Macro Orbital Push-In",
+      "properties": {
+        "Node name for S&R": "WanYouVideoGenerate"
+      },
+      "widgets_values": [
+        "wan3.0-video",
+        "Execute a smooth cinematic macro orbital push-in around the reference product, specular highlights gliding cleanly across the material surface, subtle glistening droplets, luxury TVC commercial look, rock-solid object geometry with zero warping.",
+        "9:16",
+        "720p",
+        8,
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": 9,
+      "type": "WanYouVideoGenerate",
+      "pos": [
+        1075,
+        1010
+      ],
+      "size": [
+        450,
+        410
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reference_image",
+          "type": "IMAGE",
+          "link": 8
+        },
+        {
+          "name": "last_frame_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview_frames",
+          "type": "IMAGE",
+          "links": [
+            14
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 4
+        }
+      ],
+      "title": "Video C (MiniMax H3) - Lifestyle + Native Audio",
+      "properties": {
+        "Node name for S&R": "WanYouVideoGenerate"
+      },
+      "widgets_values": [
+        "minimax-h3-8s",
+        "The model gracefully uses the product by a sunlit cafe window and glances outside with a relaxed smile, gentle breeze moving hair and soft foliage shadows, paired with subtle refined afternoon ambient soundscape, natural authentic lifestyle video.",
+        "9:16",
+        "720p",
+        8,
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": 10,
+      "type": "SaveImage",
+      "pos": [
+        1635,
+        110
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 9
+        }
+      ],
+      "outputs": [],
+      "title": "Save Cam A Keyframe",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "wanyou_ecom/01_hook_kf"
+      ]
+    },
+    {
+      "id": 11,
+      "type": "SaveImage",
+      "pos": [
+        1635,
+        430
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 10
+        }
+      ],
+      "outputs": [],
+      "title": "Save Cam B Keyframe",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "wanyou_ecom/02_macro_kf"
+      ]
+    },
+    {
+      "id": 12,
+      "type": "SaveImage",
+      "pos": [
+        1635,
+        750
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 11
+        }
+      ],
+      "outputs": [],
+      "title": "Save Cam C Keyframe",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "wanyou_ecom/03_scene_kf"
+      ]
+    },
+    {
+      "id": 13,
+      "type": "PreviewImage",
+      "pos": [
+        1985,
+        110
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12
+        }
+      ],
+      "outputs": [],
+      "title": "Preview Video A (Hook Shot)",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 14,
+      "type": "PreviewImage",
+      "pos": [
+        1985,
+        430
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 13
+        }
+      ],
+      "outputs": [],
+      "title": "Preview Video B (Macro Shot)",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 15,
+      "type": "PreviewImage",
+      "pos": [
+        1985,
+        750
+      ],
+      "size": [
+        300,
+        270
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 14
+        }
+      ],
+      "outputs": [],
+      "title": "Preview Video C (Lifestyle Shot)",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 16,
+      "type": "WanYouModelCatalog",
+      "pos": [
+        1635,
+        1120
+      ],
+      "size": [
+        340,
+        140
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "catalog_markdown",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        },
+        {
+          "name": "model_count",
+          "type": "INT",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "Live Model Directory (lxmone.xyz)",
+      "properties": {
+        "Node name for S&R": "WanYouModelCatalog"
+      },
+      "widgets_values": [
+        "video"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      2,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      2,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      3,
+      0,
+      6,
+      1,
+      "IMAGE"
+    ],
+    [
+      6,
+      4,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      5,
+      0,
+      8,
+      0,
+      "IMAGE"
+    ],
+    [
+      8,
+      6,
+      0,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      9,
+      4,
+      0,
+      10,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      5,
+      0,
+      11,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      6,
+      0,
+      12,
+      0,
+      "IMAGE"
+    ],
+    [
+      12,
+      7,
+      0,
+      13,
+      0,
+      "IMAGE"
+    ],
+    [
+      13,
+      8,
+      0,
+      14,
+      0,
+      "IMAGE"
+    ],
+    [
+      14,
+      9,
+      0,
+      15,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "title": "1. White-Bg Product & Model Inputs",
+      "bounding": [
+        40,
+        40,
+        420,
+        1180
+      ],
+      "color": "#2a5d7c"
+    },
+    {
+      "title": "2. Parallel 3-Camera Commercial Keyframes (GPT-Image-2)",
+      "bounding": [
+        500,
+        40,
+        500,
+        1220
+      ],
+      "color": "#3f789e"
+    },
+    {
+      "title": "3. Parallel 3-Track 9:16 Commercial Video Render (3-Model Split)",
+      "bounding": [
+        1040,
+        40,
+        520,
+        1410
+      ],
+      "color": "#7a3f5e"
+    },
+    {
+      "title": "4. Keyframe Archive & 3-Track Video Preview Wall",
+      "bounding": [
+        1600,
+        40,
+        720,
+        1410
+      ],
+      "color": "#3f7a53"
+    }
+  ],
+  "config": {},
+  "extra": {
+    "notes": "E-commerce 1-to-3 Parallel Short Video Pipeline via https://lxmone.xyz/ (GPT-Image-2 keyframes + Seedance 2.5 / Wan 3.0 / MiniMax H3)."
+  },
+  "version": 0.4
+}
