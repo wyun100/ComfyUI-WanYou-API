@@ -11,7 +11,7 @@ Zero local GPU VRAM and zero third-party custom node dependencies (only ComfyUI 
    ```bash
    git clone https://github.com/wyun100/ComfyUI-WanYou-API.git
    ```
-2. Get a unified multimodal API key at https://lxmone.xyz/docs/
+2. Create an account and get a unified multimodal API key at https://lxmone.xyz/register (pay-as-you-go via Alipay or USDT/USDC, zero monthly subscription; English API docs: https://lxmone.xyz/docs/)
 3. Save your key cleanly to `ComfyUI/user/lxmone_api_key.txt` (single line, no shell env hacks needed in v0.1.4) **or** paste it into any node's `api_key` widget.
 4. Drag and drop any `.json` workflow file from this ZIP directly onto your ComfyUI canvas.
 

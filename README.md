@@ -2,7 +2,7 @@
 
 **Unified ComfyUI custom nodes for multimodal AI video & image generation via [lxmone.xyz](https://lxmone.xyz/) (万有引力 API)** — Seedance 2.5, Wan 3.0, MiniMax H3, Kling 4.0, Grok Imagine Video, GPT Image 2, Seedream 5.0 Pro, and Nano Banana with one API key.
 
-> 🔑 **Get your API Key:** [https://lxmone.xyz/](https://lxmone.xyz/) · 📖 **API Docs:** [https://lxmone.xyz/docs/](https://lxmone.xyz/docs/) · 🧩 **Live Model Plaza:** [https://lxmone.xyz/model-plaza](https://lxmone.xyz/model-plaza)  
+> 🔑 **Create Account & Get API Key (Pay-as-you-go · Alipay & USDT/USDC):** [https://lxmone.xyz/register](https://lxmone.xyz/register) · 📖 **API Docs (EN/ZH):** [https://lxmone.xyz/docs/](https://lxmone.xyz/docs/) · 🧩 **Live Model Plaza:** [https://lxmone.xyz/model-plaza](https://lxmone.xyz/model-plaza)  
 > 🎬 **Prefer a zero-code infinite canvas for AI short dramas & e-commerce videos?** Try **[WanYou Studio / 万有影力 (wyyl.pro)](https://wyyl.pro/)** ([Workflow Guides](https://wyyl.pro/guides/)).
 
 ---
@@ -42,7 +42,7 @@ Restart ComfyUI. All nodes appear under **`WanYou API (lxmone.xyz)`**.
 
 ## Configuration / 配置 API Key
 
-1. Register and create an API Key (`sk-...`) at **[https://lxmone.xyz/](https://lxmone.xyz/)** (万有引力 API 控制台).
+1. Register and create an API Key (`sk-...`) at **[https://lxmone.xyz/register](https://lxmone.xyz/register)** (Pay-as-you-go via Alipay CNY or USDT/USDC USD, no monthly subscription — [English/Chinese Docs](https://lxmone.xyz/docs/)).
 2. Configure your key in either way:
    - **Recommended (Local Key File — zero secret leaks in shared workflows):** Save your `sk-...` key as the single line of `ComfyUI/user/lxmone_api_key.txt` (or `ComfyUI/custom_nodes/ComfyUI-WanYou-API/lxmone_api_key.txt`).
    - **Per-Node Input:** Paste the key directly into the node's `api_key` field for quick testing.
@@ -115,7 +115,7 @@ Drag any `.json` file from [`examples_en/`](./examples_en/) (Pure English) or [`
 
 ## 中文快速上手
 
-1. 前往 **万有引力 API（[https://lxmone.xyz/](https://lxmone.xyz/)）** 注册并创建 API Key（`sk-...`）。
+1. 前往 **万有引力 API 注册页（[https://lxmone.xyz/register](https://lxmone.xyz/register)）** 注册并创建 API Key（`sk-...`，按量透明计费、无月费，支持支付宝与 USDT/USDC）。
 2. 将 `sk-...` 单行保存到 `ComfyUI/user/lxmone_api_key.txt`（推荐，分享工作流 `.json` 不会泄露密钥），或在节点的 `api_key` 输入框中粘贴密钥（所有接口调用已安全锁定至 `https://lxmone.xyz/v1`）。
 3. 按业务场景直接拖入 `examples/` 下的对应 `.json` 工作流（全部仅依赖 ComfyUI 原生节点 + 本插件，零额外第三方依赖）：
    - **电商出详情图**：拖入 `ecommerce_white_bg_detail_page_suite.json`（21 节点），上传 1 张白底商品图一键出齐 6 屏高清详情图 + 总览质检墙；
