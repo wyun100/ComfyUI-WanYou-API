@@ -1,0 +1,178 @@
+{
+  "WanYouVideoGenerate": {
+    "display_name": "万有引力视频生成 (Seedance / Wan / H3 / Kling)",
+    "description": "通过 lxmone.xyz 云端网关调用 Seedance 2.5、Wan 3.0、MiniMax H3、Kling 4.0 等视频模型（零本地显存，支持首尾帧与多图参考接力）。",
+    "inputs": {
+      "model": {
+        "name": "视频模型",
+        "tooltip": "选择在线可用的视频模型（自动同步 lxmone.xyz 实时目录）。"
+      },
+      "prompt": {
+        "name": "提示词",
+        "tooltip": "视频画面与镜头运动描述；Seedance 2.5 参考生视频可使用 @image1 / @video1 / @audio1。"
+      },
+      "aspect_ratio": {
+        "name": "画幅比例",
+        "tooltip": "输出视频宽高比（如 9:16 竖屏或 16:9 横屏）。"
+      },
+      "resolution": {
+        "name": "分辨率",
+        "tooltip": "输出视频清晰度（草稿阶段建议先用 480p，定稿切 720p/1080p）。"
+      },
+      "duration": {
+        "name": "时长 (秒)",
+        "tooltip": "生成视频时长（秒），实际范围以所选模型支持为准。"
+      },
+      "reference_image": {
+        "name": "参考图像",
+        "tooltip": "可选：连接 LoadImage 或上游生图节点输出，直接以张量传入云端参考生视频。"
+      },
+      "last_frame_image": {
+        "name": "尾帧图像",
+        "tooltip": "可选：用于 MiniMax H3 等支持首尾帧过渡的模型。"
+      },
+      "reference_urls": {
+        "name": "参考链接列表",
+        "tooltip": "可选：每行一个公网 HTTPS 链接，支持 video:/audio:/image: 前缀。"
+      },
+      "api_key": {
+        "name": "API 密钥",
+        "tooltip": "留空则自动读取 ComfyUI/user/lxmone_api_key.txt（推荐，分享工作流不泄露密钥）。"
+      },
+      "model_override": {
+        "name": "自定义模型 ID",
+        "tooltip": "可选：直接填写 lxmone.xyz 模型广场中的精确模型 ID，覆盖下拉选项。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "预览帧批次",
+        "tooltip": "从生成 MP4 均匀抽取的预览帧 IMAGE 张量。"
+      },
+      "1": {
+        "name": "末帧图像",
+        "tooltip": "视频最后一帧 IMAGE，可直接连入下一镜头节点的 reference_image 实现无缝接力。"
+      },
+      "2": {
+        "name": "本地视频路径",
+        "tooltip": "保存到 ComfyUI/output/wanyou_videos/ 下的 MP4 文件路径。"
+      },
+      "3": {
+        "name": "视频直链 URL",
+        "tooltip": "云端返回的视频下载地址或 /v1/videos/{id}/content 路径。"
+      },
+      "4": {
+        "name": "任务 ID",
+        "tooltip": "异步任务 task_id，断网后可粘贴到“万有引力视频任务查询与下载”恢复取回，避免重复计费。"
+      }
+    }
+  },
+  "WanYouImageGenerate": {
+    "display_name": "万有引力生图与多图编辑",
+    "description": "通过 lxmone.xyz 调用 GPT Image 2、Seedream 5.0 Pro、Nano Banana 进行文生图与 1-3 图一致性编辑。",
+    "inputs": {
+      "model": {
+        "name": "图像模型",
+        "tooltip": "选择在线可用的图像生成/编辑模型。"
+      },
+      "prompt": {
+        "name": "提示词",
+        "tooltip": "画面内容、构图、布光或参考图编辑指令。"
+      },
+      "size": {
+        "name": "图像尺寸",
+        "tooltip": "输出分辨率（如 1024x1024、1024x1536 竖版详情图等）。"
+      },
+      "image_1": {
+        "name": "参考图 1",
+        "tooltip": "可选：传入首张参考图自动走多图编辑接口 /v1/images/edits。"
+      },
+      "image_2": {
+        "name": "参考图 2",
+        "tooltip": "可选：第二张参考图（如服装/场景/商品细节图）。"
+      },
+      "image_3": {
+        "name": "参考图 3",
+        "tooltip": "可选：第三张参考图。"
+      },
+      "api_key": {
+        "name": "API 密钥",
+        "tooltip": "留空则自动读取 ComfyUI/user/lxmone_api_key.txt。"
+      },
+      "model_override": {
+        "name": "自定义模型 ID",
+        "tooltip": "可选：填写精确模型 ID 覆盖下拉菜单。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "生成图像",
+        "tooltip": "可直接接入 PreviewImage、SaveImage 或下游视频节点的 IMAGE 张量。"
+      },
+      "1": {
+        "name": "图像直链 URL",
+        "tooltip": "云端返回的图像地址（如模型返回 base64 则为空字符串）。"
+      }
+    }
+  },
+  "WanYouVideoQuery": {
+    "display_name": "万有引力视频任务查询与下载",
+    "description": "按已有 task_id 恢复轮询并下载 MP4，笔记本休眠或断网后取回成片，绝不重复提交计费。",
+    "inputs": {
+      "task_id": {
+        "name": "任务 ID",
+        "tooltip": "已提交视频任务的 task_id。"
+      },
+      "wait_until_complete": {
+        "name": "等待直至完成",
+        "tooltip": "开启后会持续轮询直到视频生成完成并自动下载。"
+      },
+      "api_key": {
+        "name": "API 密钥",
+        "tooltip": "留空则自动读取 ComfyUI/user/lxmone_api_key.txt。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "预览帧批次",
+        "tooltip": "均匀抽取的视频预览帧 IMAGE 张量。"
+      },
+      "1": {
+        "name": "末帧图像",
+        "tooltip": "视频最后一帧 IMAGE 张量。"
+      },
+      "2": {
+        "name": "本地视频路径",
+        "tooltip": "下载到本地的 MP4 路径。"
+      },
+      "3": {
+        "name": "视频直链 URL",
+        "tooltip": "云端视频地址。"
+      },
+      "4": {
+        "name": "状态 JSON",
+        "tooltip": "接口返回的完整任务状态 JSON 文本。"
+      }
+    }
+  },
+  "WanYouModelCatalog": {
+    "display_name": "万有引力在线模型目录",
+    "description": "免密钥实时拉取 lxmone.xyz 可用的视频、图像与语言模型清单及能力参数。",
+    "inputs": {
+      "purpose_filter": {
+        "name": "类别筛选",
+        "tooltip": "按 video / image / language / all 筛选在线模型。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "目录 Markdown",
+        "tooltip": "包含模型 ID、协议、分辨率与时长范围的 Markdown 表格。"
+      },
+      "1": {
+        "name": "模型数量",
+        "tooltip": "当前筛选条件下的可用模型总数。"
+      }
+    }
+  }
+}

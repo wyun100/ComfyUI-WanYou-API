@@ -200,7 +200,7 @@ class WanYouVideoGenerate:
                     "STRING",
                     {
                         "multiline": True,
-                        "default": "以 @image1 为参考，保持主体外观一致，镜头缓慢平稳推进，自然光影质感",
+                        "default": "Using @image1 as reference, preserve subject appearance and outfit consistency with a smooth, steady camera push-in and natural cinematic lighting",
                     },
                 ),
                 "aspect_ratio": (["9:16", "16:9", "1:1", "4:3", "3:4", "21:9"], {"default": "9:16"}),
@@ -309,7 +309,7 @@ class WanYouImageGenerate:
                     "STRING",
                     {
                         "multiline": True,
-                        "default": "同一人物三视图角色设定卡，中性浅灰摄影棚背景，均匀柔光，高清电影写实质感",
+                        "default": "Three-view character turnaround sheet of the same subject on a neutral light-gray studio backdrop, soft even lighting, photorealistic cinematic detail",
                     },
                 ),
                 "size": (["1024x1024", "1536x1024", "1024x1536", "2048x2048"], {"default": "1024x1024"}),
@@ -472,8 +472,8 @@ NODE_CLASS_MAPPINGS = {
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "WanYouVideoGenerate": "WanYou Video Generate · 万有引力视频生成 (Seedance/Wan/H3)",
-    "WanYouImageGenerate": "WanYou Image Generate/Edit · 万有引力生图与多图编辑",
-    "WanYouVideoQuery": "WanYou Video Query · 万有引力视频任务查询与下载",
-    "WanYouModelCatalog": "WanYou Model Catalog · 万有引力在线模型目录",
+    "WanYouVideoGenerate": "WanYou Video Generate (Seedance / Wan / H3 / Kling)",
+    "WanYouImageGenerate": "WanYou Image Generate & Edit",
+    "WanYouVideoQuery": "WanYou Video Task Query & Download",
+    "WanYouModelCatalog": "WanYou Live Model Catalog",
 }

@@ -23,7 +23,7 @@ API_ORIGIN = "https://lxmone.xyz"
 DEFAULT_BASE_URL = f"{API_ORIGIN}/v1"
 CATALOG_URL = f"{API_ORIGIN}/api/v1/docs/model-catalog"
 KEY_FILE_NAME = "lxmone_api_key.txt"
-USER_AGENT = "comfyui-wanyou-api/0.1.4"
+USER_AGENT = "comfyui-wanyou-api/0.1.5"
 CATALOG_CACHE_TTL_SEC = 60.0
 _TASK_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 _API_SESSION = requests.Session()
@@ -152,8 +152,7 @@ def resolve_api_key(
     raise ValueError(
         f"Missing lxmone.xyz API key. Save your key on one line in '{hint_path}' "
         f"(recommended so shared workflows stay secret-free) or paste it into the node's 'api_key' field. "
-        f"Get a key at https://lxmone.xyz/ "
-        f"(缺少万有引力 API 密钥，请将密钥单行写入 '{hint_path}' 或填入节点 api_key 字段，获取地址：https://lxmone.xyz/)"
+        f"Get a key at https://lxmone.xyz/register"
     )
 
 
@@ -378,8 +377,8 @@ def _ensure_seedance_prompt_tags(
 
     if not missing_refs:
         return text
-    prefix = f"以 {'、'.join(missing_refs)} 为参考，"
-    return f"{prefix}{text}" if text else f"{prefix}保持主体外观一致并自然运动"
+    prefix = f"Using {', '.join(missing_refs)} as reference, "
+    return f"{prefix}{text}" if text else f"{prefix}preserve subject appearance with natural motion."
 
 
 def build_video_request(
@@ -424,8 +423,7 @@ def build_video_request(
         if visual_count == 0:
             raise ValueError(
                 f"Model '{name}' only supports reference-to-video and requires at least 1 reference image or video. "
-                f"Connect 'reference_image' or provide an image/video URL. "
-                f"（模型 {name} 仅支持参考生视频，请连接 reference_image 或填写参考图/参考视频 URL）"
+                f"Connect 'reference_image' or provide an image/video URL in 'reference_urls'."
             )
 
         final_prompt = _ensure_seedance_prompt_tags(

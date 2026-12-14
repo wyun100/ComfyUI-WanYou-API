@@ -192,6 +192,54 @@ class TestWanYouClient(unittest.TestCase):
             with self.assertRaises(ValueError, msg=f"Should reject unsafe URL: {bad}"):
                 wc.validate_public_https_url(bad)
 
+    def test_default_english_ui_and_zh_locales(self):
+        import json
+        import re
+
+        cjk_re = re.compile(r"[\u4e00-\u9fff]")
+
+        # 1. nodes.py must contain zero CJK characters anywhere (English default UI everywhere)
+        with open(os.path.join(ROOT_DIR, "nodes.py"), "r", encoding="utf-8") as fh:
+            nodes_src = fh.read()
+        self.assertIsNone(cjk_re.search(nodes_src), "nodes.py must use pure English defaults")
+
+        # 2. Runtime ValueError messages in wanyou_client.py must be pure English
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = os.path.join(tmp, "missing_key.txt")
+            with self.assertRaises(ValueError) as key_ctx:
+                wc.resolve_api_key("", key_paths=[missing])
+            self.assertIsNone(cjk_re.search(str(key_ctx.exception)))
+
+        with self.assertRaises(ValueError) as ref_ctx:
+            wc.build_video_request(
+                model_name="seedance2.5-720s",
+                catalog_entry={"name": "seedance2.5-720s", "protocol_id": "async-video-videos"},
+                prompt="test prompt",
+            )
+        self.assertIsNone(cjk_re.search(str(ref_ctx.exception)))
+
+        # 3. Official ComfyUI locales/zh translations must be valid and cover every node, input, and output
+        main_path = os.path.join(ROOT_DIR, "locales", "zh", "main.json")
+        defs_path = os.path.join(ROOT_DIR, "locales", "zh", "nodeDefs.json")
+        with open(main_path, "r", encoding="utf-8") as fh:
+            zh_main = json.load(fh)
+        with open(defs_path, "r", encoding="utf-8") as fh:
+            zh_defs = json.load(fh)
+
+        self.assertIn(nodes.CATEGORY, zh_main.get("nodeCategories", {}))
+        for node_key, node_cls in nodes.NODE_CLASS_MAPPINGS.items():
+            self.assertIn(node_key, zh_defs, f"Missing zh locale for node {node_key}")
+            entry = zh_defs[node_key]
+            self.assertTrue(entry.get("display_name"))
+            input_spec = node_cls.INPUT_TYPES()
+            expected_inputs = set(input_spec.get("required", {}).keys()) | set(
+                input_spec.get("optional", {}).keys()
+            )
+            for inp_name in expected_inputs:
+                self.assertIn(inp_name, entry.get("inputs", {}), f"Missing zh input {node_key}.{inp_name}")
+            for idx in range(len(node_cls.RETURN_NAMES)):
+                self.assertIn(str(idx), entry.get("outputs", {}), f"Missing zh output {node_key}[{idx}]")
+
 
 if __name__ == "__main__":
     unittest.main()
