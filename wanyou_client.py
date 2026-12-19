@@ -23,7 +23,7 @@ API_ORIGIN = "https://lxmone.xyz"
 DEFAULT_BASE_URL = f"{API_ORIGIN}/v1"
 CATALOG_URL = f"{API_ORIGIN}/api/v1/docs/model-catalog"
 KEY_FILE_NAME = "lxmone_api_key.txt"
-USER_AGENT = "comfyui-wanyou-api/0.1.5"
+USER_AGENT = "comfyui-wanyou-api/0.2.0"
 CATALOG_CACHE_TTL_SEC = 60.0
 _TASK_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 _API_SESSION = requests.Session()
@@ -56,7 +56,14 @@ URL_ONLY_SEEDANCE_MODELS = frozenset({
 
 URL_ONLY_REFERENCE_MODELS = frozenset({
     "kling-4.0",
+    "kling-4.5",
     "kling-video-v4",
+    "pixverse-v7",
+    "happywan",
+    "happywan-fixed",
+    "muse2-video",
+    "muse2-video-c",
+    "wan3.0-fixed",
     "wan3-720",
     "minimax-h3",
     "seedance2.5-1",
@@ -94,6 +101,23 @@ FALLBACK_VIDEO_MODELS: List[Dict[str, Any]] = [
     {"name": "kling-4.0", "purpose": "video", "family": "kling", "protocol_id": "async-video-videos", "available": True, "description": "Kling 4.0 (3-30s, URL references)", "capabilities": {"resolutions": ["720p", "1080p"], "min_seconds": 3, "max_seconds": 30, "aspect_ratios": ["16:9", "9:16", "1:1"], "reference_images": True, "reference_videos": True, "reference_audios": True}},
     {"name": "omni-flash-720p", "purpose": "video", "family": "omni-flash", "protocol_id": "async-video-videos", "available": True, "description": "Omni Flash 720p fast video", "capabilities": {"resolutions": ["720p"], "min_seconds": 4, "max_seconds": 15, "aspect_ratios": ["16:9", "9:16", "1:1"], "reference_images": True}},
     {"name": "grok-imagine-video-1.5-fast", "purpose": "video", "family": "grok-video", "protocol_id": "async-video-generations", "available": True, "description": "Grok Imagine Video 1.5 Fast (Protocol B, URL references)", "capabilities": {"resolutions": ["720p"], "min_seconds": 4, "max_seconds": 15, "aspect_ratios": ["16:9", "9:16", "1:1"], "reference_images": True}},
+    {"name": "gemini-omni-1.2-flash", "purpose": "video", "family": "omni-flash", "protocol_id": "async-video-videos", "available": True, "description": "Google Gemini Omni 1.2 Flash (360p/720p/1080p/4K, 3-15s, native audio)", "capabilities": {"resolutions": ["360p", "720p", "1080p", "4K"], "min_seconds": 3, "max_seconds": 15, "aspect_ratios": ["16:9", "9:16"], "reference_images": True, "audio_output": True}},
+    {"name": "grok-imagine-video-1.5", "purpose": "video", "family": "grok-video", "protocol_id": "async-video-videos", "available": True, "description": "xAI Grok Imagine 1.5 Protocol A (480p/720p/1080p, 1-15s)", "capabilities": {"resolutions": ["480p", "720p", "1080p"], "min_seconds": 1, "max_seconds": 15, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4"], "reference_images": True}},
+    {"name": "happywan", "purpose": "video", "family": "wan", "protocol_id": "async-video-videos", "available": True, "description": "Happy Wan per-second video (480p/720p/1080p, 4-45s, URL references)", "capabilities": {"resolutions": ["480p", "720p", "1080p"], "min_seconds": 4, "max_seconds": 45, "reference_images": True, "reference_videos": True, "reference_audios": True}},
+    {"name": "happywan-fixed", "purpose": "video", "family": "wan", "protocol_id": "async-video-videos", "available": True, "description": "Happy Wan flat-rate video (480p/720p/1080p, 4-45s, URL references)", "capabilities": {"resolutions": ["480p", "720p", "1080p"], "min_seconds": 4, "max_seconds": 45, "reference_images": True, "reference_audios": True}},
+    {"name": "kling-4.5", "purpose": "video", "family": "kling", "protocol_id": "async-video-videos", "available": True, "description": "Kling 4.5 flat-rate video (480p/1080p, 4-45s, URL references)", "capabilities": {"resolutions": ["480p", "1080p"], "min_seconds": 4, "max_seconds": 45, "reference_images": True, "audio_output": True}},
+    {"name": "pixverse-v7", "purpose": "video", "family": "pixverse", "protocol_id": "async-video-videos", "available": True, "description": "PixVerse V7 video (480p/720p/1080p/2K, 4-60s, URL references)", "capabilities": {"resolutions": ["480p", "720p", "1080p", "2K"], "min_seconds": 4, "max_seconds": 60, "reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
+    {"name": "muse2-video", "purpose": "video", "family": "meta", "protocol_id": "async-video-videos", "available": True, "description": "Meta Muse 2 per-second video (720p, 5-30s, URL references)", "capabilities": {"resolutions": ["720p"], "min_seconds": 5, "max_seconds": 30, "reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
+    {"name": "muse2-video-c", "purpose": "video", "family": "meta", "protocol_id": "async-video-videos", "available": True, "description": "Meta Muse 2 flat-rate video (720p, 5-20s, URL references)", "capabilities": {"resolutions": ["720p"], "min_seconds": 5, "max_seconds": 20, "reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
+    {"name": "wan3.0-fixed", "purpose": "video", "family": "wan", "protocol_id": "async-video-videos", "available": True, "description": "Wan 3.0 flat-rate video (720p/1080p, 5-30s, URL references)", "capabilities": {"resolutions": ["720p", "1080p"], "min_seconds": 5, "max_seconds": 30, "reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
+]
+
+FALLBACK_AUDIO_MODELS: List[Dict[str, Any]] = [
+    {"name": "seed-audio-1.5", "purpose": "audio", "family": "seed-audio", "protocol_id": "async-audio-generations", "available": True, "description": "ByteDance Seed Audio 1.5 async speech & dubbing", "capabilities": {"reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
+    {"name": "seed-tts-3.0", "purpose": "audio", "family": "seed-audio", "protocol_id": "async-audio-generations", "available": True, "description": "ByteDance Seed TTS 3.0 async TTS (MP3)", "capabilities": {"audio_output": True}},
+    {"name": "gemini-3.8-flash-tts", "purpose": "audio", "family": "gemini-tts", "protocol_id": "gemini-native-tts", "available": True, "description": "Google Gemini 3.8 Flash TTS (raw PCM audio/l16, 24kHz)", "capabilities": {"audio_output": True}},
+    {"name": "minimax-music-3", "purpose": "audio", "family": "music", "protocol_id": "openai-chat-music", "available": True, "description": "MiniMax Music 3 synchronous AI music", "capabilities": {"audio_output": True}},
+    {"name": "suno-v5.5", "purpose": "audio", "family": "music", "protocol_id": "openai-chat-music", "available": True, "description": "Suno v5.5 synchronous AI music", "capabilities": {"audio_output": True}},
 ]
 
 FALLBACK_IMAGE_MODELS: List[Dict[str, Any]] = [
@@ -273,7 +297,7 @@ def fetch_model_catalog(
     except Exception:
         pass
 
-    fallback = list(FALLBACK_VIDEO_MODELS) + list(FALLBACK_IMAGE_MODELS)
+    fallback = list(FALLBACK_VIDEO_MODELS) + list(FALLBACK_IMAGE_MODELS) + list(FALLBACK_AUDIO_MODELS)
     _CATALOG_CACHE[url] = (now, fallback)
     return fallback
 
@@ -282,14 +306,20 @@ def get_model_names(purpose: str, base_url: Optional[str] = None) -> List[str]:
     models = fetch_model_catalog(base_url=base_url)
     names = [m["name"] for m in models if m.get("purpose") == purpose]
     if not names:
-        fallback = FALLBACK_VIDEO_MODELS if purpose == "video" else FALLBACK_IMAGE_MODELS
+        if purpose == "video":
+            fallback = FALLBACK_VIDEO_MODELS
+        elif purpose == "audio":
+            fallback = FALLBACK_AUDIO_MODELS
+        else:
+            fallback = FALLBACK_IMAGE_MODELS
         names = [m["name"] for m in fallback]
     # Keep popular flagship models near the top while preserving full live list
-    preferred = (
-        ["seedance2.5-720s", "seedance2.5-480s", "wan3.0-video", "minimax-h3-8s", "minimax-h3-15s", "kling-4.0"]
-        if purpose == "video"
-        else ["gpt-image-2", "gpt-image-2.6", "seedream-5.0-pro", "gpt-image-2a", "nana-banana-2.1"]
-    )
+    if purpose == "video":
+        preferred = ["seedance2.5-720s", "seedance2.5-480s", "wan3.0-video", "minimax-h3-8s", "minimax-h3-15s", "kling-4.5", "pixverse-v7", "gemini-omni-1.2-flash"]
+    elif purpose == "audio":
+        preferred = ["seed-tts-3.0", "seed-audio-1.5", "gemini-3.8-flash-tts", "suno-v5.5", "minimax-music-3"]
+    else:
+        preferred = ["gpt-image-2", "gpt-image-2.6", "seedream-5.0-pro", "gpt-image-2a", "nana-banana-2.1", "nano-banana-3"]
     ordered = [m for m in preferred if m in names] + [m for m in names if m not in preferred]
     return ordered
 
@@ -808,3 +838,288 @@ def generate_or_edit_image(
 
     img_bytes = download_public_media(img_url, timeout=120.0)
     return Image.open(io.BytesIO(img_bytes)).convert("RGB"), img_url
+
+
+def pcm_l16_to_wav_bytes(
+    pcm: bytes,
+    sample_rate: int = 24000,
+    channels: int = 1,
+    bits_per_sample: int = 16,
+) -> bytes:
+    """Wrap raw headerless little-endian PCM (audio/l16) in a standard 44-byte RIFF/WAV header."""
+    import struct
+
+    byte_rate = sample_rate * channels * (bits_per_sample // 8)
+    block_align = channels * (bits_per_sample // 8)
+    header = struct.pack(
+        "<4sI4s4sIHHIIHH4sI",
+        b"RIFF",
+        36 + len(pcm),
+        b"WAVE",
+        b"fmt ",
+        16,
+        1,
+        channels,
+        sample_rate,
+        byte_rate,
+        block_align,
+        bits_per_sample,
+        b"data",
+        len(pcm),
+    )
+    return header + pcm
+
+
+def build_audio_request(
+    model_name: str,
+    text: str,
+    voice_id: str = "",
+    reference_images: Optional[List[str]] = None,
+    reference_videos: Optional[List[str]] = None,
+    reference_audios: Optional[List[str]] = None,
+    callback_url: str = "",
+) -> Tuple[str, str, Dict[str, Any]]:
+    """Build (mode, endpoint_path, payload) for async audio/TTS or native Gemini TTS."""
+    model = (model_name or "").strip()
+    lower = model.lower()
+    if not (text or "").strip():
+        raise ValueError("text prompt is required for audio generation")
+
+    if lower == "gemini-3.8-flash-tts":
+        gen_cfg: Dict[str, Any] = {"responseModalities": ["AUDIO"]}
+        if voice_id.strip():
+            gen_cfg["speechConfig"] = {
+                "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_id.strip()}}
+            }
+        return (
+            "gemini_tts",
+            "/v1beta/models/gemini-3.8-flash-tts:generateContent",
+            {"contents": [{"parts": [{"text": text}]}], "generationConfig": gen_cfg},
+        )
+
+    payload: Dict[str, Any] = {"model": model, "prompt": text}
+    if voice_id.strip():
+        payload["voice_id"] = voice_id.strip()
+    if callback_url.strip():
+        payload["callback_url"] = validate_public_https_url(callback_url.strip())
+    if lower == "seed-audio-1.5":
+        if reference_images:
+            payload["reference_images"] = [validate_public_https_url(u) for u in reference_images if u]
+        if reference_videos:
+            payload["reference_videos"] = [validate_public_https_url(u) for u in reference_videos if u]
+        if reference_audios:
+            payload["reference_audios"] = [validate_public_https_url(u) for u in reference_audios if u]
+    return ("async", "/audio/generations", payload)
+
+
+def extract_audio_url(task_data: Dict[str, Any]) -> str:
+    meta = task_data.get("metadata") if isinstance(task_data.get("metadata"), dict) else {}
+    for candidate in (meta.get("direct_url"), task_data.get("audio_url"), task_data.get("url")):
+        if isinstance(candidate, str) and candidate.strip():
+            return candidate.strip()
+    return ""
+
+
+def query_audio_task(
+    task_id: str,
+    api_key: str,
+    base_url: Optional[str] = None,
+    timeout: float = 60.0,
+) -> Dict[str, Any]:
+    safe_tid = validate_task_id(task_id)
+    base = normalize_base_url(base_url)
+    resp = _API_SESSION.get(
+        f"{base}/audio/tasks/{safe_tid}",
+        headers={"Authorization": f"Bearer {api_key}"},
+        timeout=timeout,
+        allow_redirects=False,
+    )
+    if not resp.ok:
+        raise RuntimeError(f"Query audio task {safe_tid} failed (HTTP {resp.status_code}): {resp.text[:500]}")
+    return resp.json()
+
+
+def download_audio_bytes(
+    task_id: str,
+    api_key: str,
+    base_url: Optional[str] = None,
+    direct_url: str = "",
+    timeout: float = 300.0,
+) -> bytes:
+    safe_tid = validate_task_id(task_id)
+    base = normalize_base_url(base_url)
+    if direct_url and direct_url.startswith("https://") and not direct_url.endswith("/content"):
+        try:
+            data = download_public_media(direct_url, timeout=timeout)
+            if len(data) > 256:
+                return data
+        except Exception:
+            pass
+    resp = _API_SESSION.get(
+        f"{base}/audio/tasks/{safe_tid}/content",
+        headers={"Authorization": f"Bearer {api_key}"},
+        timeout=timeout,
+        allow_redirects=False,
+    )
+    if resp.status_code in (301, 302, 303, 307, 308):
+        loc = (resp.headers.get("Location") or "").strip()
+        if not loc:
+            raise RuntimeError(f"Download audio {safe_tid} redirect missing Location header")
+        return download_public_media(urljoin(f"{base}/audio/tasks/{safe_tid}/content", loc), timeout=timeout)
+    if not resp.ok:
+        raise RuntimeError(f"Download audio {safe_tid} failed (HTTP {resp.status_code}): {resp.text[:500]}")
+    return resp.content
+
+
+def poll_audio_until_complete(
+    task_id: str,
+    api_key: str,
+    base_url: Optional[str] = None,
+    poll_interval: float = 6.0,
+    max_wait_sec: float = 600.0,
+) -> Dict[str, Any]:
+    safe_tid = validate_task_id(task_id)
+    base = normalize_base_url(base_url)
+    deadline = time.time() + max_wait_sec
+    while True:
+        if time.time() > deadline:
+            raise TimeoutError(
+                f"Polling timed out for audio task_id={safe_tid}. Use WanYouAudioQuery instead of re-submitting."
+            )
+        task_data = query_audio_task(safe_tid, api_key=api_key, base_url=base)
+        status = str(task_data.get("status", "")).strip().lower()
+        if status in ("completed", "succeeded"):
+            return task_data
+        if status in ("failed", "unverified"):
+            raise RuntimeError(f"Audio task {safe_tid} ended with status '{status}': {task_data.get('error')}")
+        time.sleep(poll_interval)
+
+
+def generate_gemini_tts(
+    text: str,
+    api_key: str,
+    voice_id: str = "",
+    timeout: float = 120.0,
+) -> Tuple[bytes, str, Dict[str, Any]]:
+    """Call pinned https://lxmone.xyz/v1beta/models/gemini-3.8-flash-tts:generateContent and wrap PCM into WAV."""
+    _mode, path, payload = build_audio_request("gemini-3.8-flash-tts", text=text, voice_id=voice_id)
+    resp = _API_SESSION.post(
+        f"{API_ORIGIN}{path}",
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        json=payload,
+        timeout=timeout,
+        allow_redirects=False,
+    )
+    if not resp.ok:
+        raise RuntimeError(f"Gemini TTS failed (HTTP {resp.status_code}): {resp.text[:500]}")
+    body = resp.json()
+    parts = (((body.get("candidates") or [{}])[0].get("content") or {}).get("parts") or [])
+    inline = next((p.get("inlineData") for p in parts if isinstance(p, dict) and (p.get("inlineData") or {}).get("data")), None)
+    if not inline:
+        raise RuntimeError(f"Unexpected Gemini TTS response (missing inlineData): {body}")
+    pcm = base64.b64decode(inline["data"])
+    mime = str(inline.get("mimeType") or "audio/l16;rate=24000")
+    rate_match = re.search(r"rate=(\d+)", mime, re.IGNORECASE)
+    sample_rate = int(rate_match.group(1)) if rate_match else 24000
+    wav_bytes = pcm_l16_to_wav_bytes(pcm, sample_rate=sample_rate)
+    return wav_bytes, "wav", {"model": "gemini-3.8-flash-tts", "status": "completed", "mime_type": mime, "sample_rate": sample_rate}
+
+
+def submit_and_poll_audio(
+    model_name: str,
+    text: str,
+    api_key: str,
+    voice_id: str = "",
+    reference_images: Optional[List[str]] = None,
+    reference_videos: Optional[List[str]] = None,
+    reference_audios: Optional[List[str]] = None,
+    callback_url: str = "",
+    wait_until_complete: bool = True,
+    base_url: Optional[str] = None,
+) -> Tuple[str, Dict[str, Any], bytes, str, str]:
+    mode, path, payload = build_audio_request(
+        model_name=model_name,
+        text=text,
+        voice_id=voice_id,
+        reference_images=reference_images,
+        reference_videos=reference_videos,
+        reference_audios=reference_audios,
+        callback_url=callback_url,
+    )
+    if mode == "gemini_tts":
+        wav_bytes, ext, meta = generate_gemini_tts(text=text, api_key=api_key, voice_id=voice_id)
+        return "", meta, wav_bytes, "", ext
+
+    base = normalize_base_url(base_url)
+    created = _API_SESSION.post(
+        f"{base}{path}",
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        json=payload,
+        timeout=120.0,
+        allow_redirects=False,
+    )
+    if not created.ok:
+        raise RuntimeError(f"Audio submission failed (HTTP {created.status_code}): {created.text[:600]}")
+    task_id = validate_task_id(extract_task_id(created.json()))
+    if not wait_until_complete:
+        return task_id, created.json(), b"", "", "mp3"
+
+    task_data = poll_audio_until_complete(task_id=task_id, api_key=api_key, base_url=base)
+    direct_url = extract_audio_url(task_data)
+    audio_bytes = download_audio_bytes(task_id=task_id, api_key=api_key, base_url=base, direct_url=direct_url)
+    return task_id, task_data, audio_bytes, direct_url or f"{base}/audio/tasks/{task_id}/content", "mp3"
+
+
+def build_music_request(
+    model_name: str,
+    prompt: str,
+    instrumental: bool = False,
+    tags: str = "",
+    title: str = "",
+) -> Dict[str, Any]:
+    model = (model_name or "").strip()
+    if model not in ("minimax-music-3", "suno-v5.5"):
+        raise ValueError(f"Unsupported music model: {model!r}")
+    if not (prompt or "").strip():
+        raise ValueError("prompt is required for music generation")
+    payload: Dict[str, Any] = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "stream": False,
+    }
+    if model == "minimax-music-3":
+        payload["instrumental"] = bool(instrumental)
+    else:
+        payload["make_instrumental"] = bool(instrumental)
+        if tags.strip():
+            payload["tags"] = tags.strip()
+        if title.strip():
+            payload["title"] = title.strip()
+    return payload
+
+
+def generate_music(
+    model_name: str,
+    prompt: str,
+    api_key: str,
+    instrumental: bool = False,
+    tags: str = "",
+    title: str = "",
+    base_url: Optional[str] = None,
+    timeout: float = 600.0,
+) -> Tuple[str, Dict[str, Any]]:
+    """Synchronous music call (600s timeout, ZERO auto-retry to avoid double billing)."""
+    base = normalize_base_url(base_url)
+    payload = build_music_request(model_name=model_name, prompt=prompt, instrumental=instrumental, tags=tags, title=title)
+    resp = _API_SESSION.post(
+        f"{base}/chat/completions",
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        json=payload,
+        timeout=timeout,
+        allow_redirects=False,
+    )
+    if not resp.ok:
+        raise RuntimeError(f"Music generation failed (HTTP {resp.status_code}): {resp.text[:600]}")
+    body = resp.json()
+    content = str((((body.get("choices") or [{}])[0].get("message") or {}).get("content")) or "")
+    return content, body

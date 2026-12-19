@@ -161,7 +161,7 @@
     "inputs": {
       "purpose_filter": {
         "name": "类别筛选",
-        "tooltip": "按 video / image / language / all 筛选在线模型。"
+        "tooltip": "按 video / image / audio / language / all 筛选在线模型。"
       }
     },
     "outputs": {
@@ -173,6 +173,55 @@
         "name": "模型数量",
         "tooltip": "当前筛选条件下的可用模型总数。"
       }
+    }
+  },
+  "WanYouAudioGenerate": {
+    "display_name": "万有引力语音合成与配音 (Seed / Gemini TTS)",
+    "description": "通过 lxmone.xyz 调用 seed-tts-3.0、seed-audio-1.5 异步配音与 gemini-3.8-flash-tts 原生语音合成（自动封装 WAV）。",
+    "inputs": {
+      "model": { "name": "音频模型", "tooltip": "选择 seed-tts-3.0、seed-audio-1.5 或 gemini-3.8-flash-tts。" },
+      "text": { "name": "文本/台词", "tooltip": "要合成或配音的文本内容。" },
+      "voice_id": { "name": "音色 ID", "tooltip": "可选：预置音色 ID 或 Gemini voiceName。" },
+      "reference_urls": { "name": "参考链接列表", "tooltip": "可选：供 seed-audio-1.5 使用的公网 HTTPS 参考素材链接（支持 video:/audio:/image: 前缀）。" },
+      "callback_url": { "name": "回调地址", "tooltip": "可选：异步音频任务的 HTTPS 回调地址。" },
+      "wait_until_complete": { "name": "等待直至完成", "tooltip": "异步任务是否自动轮询并下载音频。" },
+      "api_key": { "name": "API 密钥", "tooltip": "留空则自动读取 ComfyUI/user/lxmone_api_key.txt。" }
+    },
+    "outputs": {
+      "0": { "name": "本地音频路径", "tooltip": "保存到 output/wanyou_audio/ 的 MP3/WAV 文件路径。" },
+      "1": { "name": "音频直链 URL", "tooltip": "云端音频下载地址。" },
+      "2": { "name": "任务 ID", "tooltip": "异步音频任务 ID（可用于断网恢复查询）。" },
+      "3": { "name": "状态 JSON", "tooltip": "接口返回的完整任务或元数据 JSON。" }
+    }
+  },
+  "WanYouAudioQuery": {
+    "display_name": "万有引力音频任务查询与下载",
+    "description": "按已有 task_id 查询并下载异步语音任务结果，避免重复扣费。",
+    "inputs": {
+      "task_id": { "name": "任务 ID", "tooltip": "异步音频任务的 task_id。" },
+      "wait_until_complete": { "name": "等待直至完成", "tooltip": "开启后持续轮询至完成并下载。" },
+      "api_key": { "name": "API 密钥", "tooltip": "留空则自动读取 ComfyUI/user/lxmone_api_key.txt。" }
+    },
+    "outputs": {
+      "0": { "name": "本地音频路径", "tooltip": "下载到本地的音频文件路径。" },
+      "1": { "name": "音频直链 URL", "tooltip": "云端音频下载地址。" },
+      "2": { "name": "状态 JSON", "tooltip": "任务状态 JSON 文本。" }
+    }
+  },
+  "WanYouMusicGenerate": {
+    "display_name": "万有引力 AI 音乐生成 (Suno / MiniMax)",
+    "description": "通过 lxmone.xyz 同步调用 suno-v5.5 或 minimax-music-3（600 秒超时，不自动重试防重复扣费）。",
+    "inputs": {
+      "model": { "name": "音乐模型", "tooltip": "选择 suno-v5.5 或 minimax-music-3。" },
+      "prompt": { "name": "提示词/歌词", "tooltip": "音乐风格描述或歌词。" },
+      "instrumental": { "name": "纯音乐模式", "tooltip": "是否生成纯伴奏/纯音乐。" },
+      "tags": { "name": "风格标签", "tooltip": "可选：仅 suno-v5.5 使用。" },
+      "title": { "name": "曲目标题", "tooltip": "可选：仅 suno-v5.5 使用。" },
+      "api_key": { "name": "API 密钥", "tooltip": "留空则自动读取 ComfyUI/user/lxmone_api_key.txt。" }
+    },
+    "outputs": {
+      "0": { "name": "生成结果", "tooltip": "模型返回的音频链接或文本内容。" },
+      "1": { "name": "响应 JSON", "tooltip": "完整响应 JSON 文本。" }
     }
   }
 }

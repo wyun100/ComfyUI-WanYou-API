@@ -54,10 +54,13 @@ Restart ComfyUI. All nodes appear under **`WanYou API (lxmone.xyz)`**.
 
 | Node Class | Display Name | What It Does |
 | :--- | :--- | :--- |
-| `WanYouVideoGenerate` | WanYou Video Generate · 万有引力视频生成 | Generates videos with Seedance 2.5, Wan 3.0, MiniMax H3, Kling 4.0, Grok Video; outputs `preview_frames`, `last_frame`, local `video_path`, `video_url`, and `task_id`. |
+| `WanYouVideoGenerate` | WanYou Video Generate · 万有引力视频生成 | Generates videos with Seedance 2.5, Wan 3.0, MiniMax H3, Kling 4.0/4.5, PixVerse V7, Happy Wan, Muse 2, Gemini Omni 1.2 Flash, Grok Video (`360p`–`4K`, `1–60s`); outputs `preview_frames`, `last_frame`, local `video_path`, `video_url`, and `task_id`. |
 | `WanYouImageGenerate` | WanYou Image Generate/Edit · 万有引力生图与多图编辑 | Text-to-image (`/v1/images/generations`) or 1–3 image multi-reference editing (`/v1/images/edits` multipart) with GPT Image 2, Seedream 5.0 Pro, Nano Banana. |
 | `WanYouVideoQuery` | WanYou Video Query · 万有引力视频任务查询与下载 | Queries or resumes polling an existing `task_id` and downloads the completed MP4 without re-billing. |
-| `WanYouModelCatalog` | WanYou Model Catalog · 万有引力在线模型目录 | Fetches the live available video/image/LLM model table from `lxmone.xyz` with zero authentication required. |
+| `WanYouAudioGenerate` | WanYou Audio & TTS Generate · 万有引力语音合成与配音 | Synthesizes speech/dubbing via `seed-tts-3.0`, `seed-audio-1.5` (`/v1/audio/generations`), or `gemini-3.8-flash-tts` (`/v1beta` raw PCM auto-wrapped into `.wav`). |
+| `WanYouAudioQuery` | WanYou Audio Query · 万有引力音频任务查询与下载 | Queries or resumes polling an existing async audio `task_id` and downloads the MP3 without re-billing. |
+| `WanYouMusicGenerate` | WanYou Music Generate · 万有引力 AI 音乐生成 | Generates AI music synchronously via `suno-v5.5` or `minimax-music-3` (600s timeout, zero auto-retry). |
+| `WanYouModelCatalog` | WanYou Model Catalog · 万有引力在线模型目录 | Fetches the live available video/image/audio/LLM model table from `lxmone.xyz` with zero authentication required. |
 
 ---
 

@@ -240,6 +240,61 @@ class TestWanYouClient(unittest.TestCase):
             for idx in range(len(node_cls.RETURN_NAMES)):
                 self.assertIn(str(idx), entry.get("outputs", {}), f"Missing zh output {node_key}[{idx}]")
 
+    def test_v020_audio_music_and_new_video_models(self):
+        # 1. Audio catalog filter live (read-only, zero key)
+        audio_models = wc.get_model_names("audio")
+        self.assertGreaterEqual(len(audio_models), 5)
+        self.assertIn("seed-audio-1.5", audio_models)
+        self.assertIn("suno-v5.5", audio_models)
+
+        # 2. WAV wrapper for raw PCM audio/l16
+        wav = wc.pcm_l16_to_wav_bytes(b"\x00\x00" * 2400, sample_rate=24000)
+        self.assertEqual(wav[:4], b"RIFF")
+        self.assertEqual(wav[8:12], b"WAVE")
+        self.assertEqual(len(wav), 44 + 4800)
+
+        # 3. Audio & TTS builders
+        mode, path, payload = wc.build_audio_request("gemini-3.8-flash-tts", "Hello world", voice_id="Kore")
+        self.assertEqual(mode, "gemini_tts")
+        self.assertEqual(path, "/v1beta/models/gemini-3.8-flash-tts:generateContent")
+        self.assertEqual(payload["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"], "Kore")
+
+        mode, path, payload = wc.build_audio_request("seed-audio-1.5", "Voiceover line")
+        self.assertEqual(mode, "async")
+        self.assertEqual(path, "/audio/generations")
+
+        # 4. Music builder
+        music_payload = wc.build_music_request("suno-v5.5", "Epic cinematic drums", instrumental=True, title="Horizon")
+        self.assertTrue(music_payload["make_instrumental"])
+        self.assertEqual(music_payload["title"], "Horizon")
+
+        # 5. grok-imagine-video-1.5 uses Protocol A (/videos), NOT Protocol B (/videos/generations)
+        endpoint, vpayload = wc.build_video_request(
+            model_name="grok-imagine-video-1.5",
+            catalog_entry={"name": "grok-imagine-video-1.5", "protocol_id": "async-video-videos"},
+            prompt="Fast drone shot",
+            duration=1,
+            aspect_ratio="16:9",
+            resolution="480p",
+        )
+        self.assertEqual(endpoint, "/videos")
+        self.assertEqual(vpayload["duration"], 1)
+
+        # 6. New URL-only models reject raw base64
+        for mid in ("happywan", "happywan-fixed", "kling-4.5", "pixverse-v7", "muse2-video", "muse2-video-c", "wan3.0-fixed"):
+            with self.assertRaises(ValueError, msg=f"{mid} must reject base64"):
+                wc.build_video_request(
+                    model_name=mid,
+                    catalog_entry={"name": mid, "protocol_id": "async-video-videos"},
+                    prompt="test",
+                    image_b64_list=["AAAA1111"],
+                )
+
+        # 7. New nodes registered
+        self.assertIn("WanYouAudioGenerate", nodes.NODE_CLASS_MAPPINGS)
+        self.assertIn("WanYouAudioQuery", nodes.NODE_CLASS_MAPPINGS)
+        self.assertIn("WanYouMusicGenerate", nodes.NODE_CLASS_MAPPINGS)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -29,34 +29,46 @@ try:
     from .wanyou_client import (
         KEY_FILE_NAME,
         build_video_request,
+        download_audio_bytes,
         download_video_bytes,
+        extract_audio_url,
         extract_video_url,
         fetch_model_catalog,
         find_catalog_entry,
+        generate_music,
         generate_or_edit_image,
         get_model_names,
         parse_reference_urls,
         pil_to_jpeg_base64,
+        poll_audio_until_complete,
         poll_video_until_complete,
+        query_audio_task,
         query_video_task,
         resolve_api_key,
+        submit_and_poll_audio,
         submit_and_poll_video,
     )
 except ImportError:
     from wanyou_client import (
         KEY_FILE_NAME,
         build_video_request,
+        download_audio_bytes,
         download_video_bytes,
+        extract_audio_url,
         extract_video_url,
         fetch_model_catalog,
         find_catalog_entry,
+        generate_music,
         generate_or_edit_image,
         get_model_names,
         parse_reference_urls,
         pil_to_jpeg_base64,
+        poll_audio_until_complete,
         poll_video_until_complete,
+        query_audio_task,
         query_video_task,
         resolve_api_key,
+        submit_and_poll_audio,
         submit_and_poll_video,
     )
 
@@ -108,6 +120,26 @@ def _get_video_output_dir() -> str:
         out_dir = os.path.join(os.getcwd(), "output", "wanyou_videos")
     os.makedirs(out_dir, exist_ok=True)
     return out_dir
+
+
+def _get_audio_output_dir() -> str:
+    if folder_paths is not None and hasattr(folder_paths, "get_output_directory"):
+        out_dir = os.path.join(folder_paths.get_output_directory(), "wanyou_audio")
+    else:
+        out_dir = os.path.join(os.getcwd(), "output", "wanyou_audio")
+    os.makedirs(out_dir, exist_ok=True)
+    return out_dir
+
+
+def _save_audio_bytes(audio_bytes: bytes, task_id: str, model_name: str, ext: str = "mp3") -> str:
+    out_dir = _get_audio_output_dir()
+    safe_model = "".join(c if c.isalnum() or c in "-_." else "_" for c in model_name)[:32]
+    safe_task = "".join(c if c.isalnum() or c in "-_" else "_" for c in (task_id or "sync"))[:40]
+    safe_ext = ext.lstrip(".") or "mp3"
+    audio_path = os.path.join(out_dir, f"{safe_model}_{safe_task}_{int(time.time())}.{safe_ext}")
+    with open(audio_path, "wb") as fh:
+        fh.write(audio_bytes)
+    return audio_path
 
 
 def _extract_preview_frames(video_path: str, max_frames: int = 16) -> Tuple[List[Image.Image], Image.Image]:
@@ -204,8 +236,8 @@ class WanYouVideoGenerate:
                     },
                 ),
                 "aspect_ratio": (["9:16", "16:9", "1:1", "4:3", "3:4", "21:9"], {"default": "9:16"}),
-                "resolution": (["720p", "480p", "1080p", "2K"], {"default": "720p"}),
-                "duration": ("INT", {"default": 8, "min": 2, "max": 30, "step": 1}),
+                "resolution": (["720p", "360p", "480p", "1080p", "2K", "4K"], {"default": "720p"}),
+                "duration": ("INT", {"default": 8, "min": 1, "max": 60, "step": 1}),
             },
             "optional": {
                 "reference_image": ("IMAGE",),
@@ -431,7 +463,7 @@ class WanYouModelCatalog:
     def INPUT_TYPES(cls) -> Dict[str, Any]:
         return {
             "required": {
-                "purpose_filter": (["video", "image", "language", "all"], {"default": "video"}),
+                "purpose_filter": (["video", "image", "audio", "language", "all"], {"default": "video"}),
             },
         }
 
@@ -464,10 +496,154 @@ class WanYouModelCatalog:
         return "\n".join(lines), len(models)
 
 
+class WanYouAudioGenerate:
+    """Generate speech, dubbing, or TTS via lxmone.xyz (seed-tts-3.0, seed-audio-1.5, gemini-3.8-flash-tts)."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> Dict[str, Any]:
+        return {
+            "required": {
+                "model": (["seed-tts-3.0", "seed-audio-1.5", "gemini-3.8-flash-tts"], {"default": "seed-tts-3.0"}),
+                "text": ("STRING", {"multiline": True, "default": "Welcome to WanYou API."}),
+            },
+            "optional": {
+                "voice_id": ("STRING", {"default": "", "placeholder": "Optional voice ID or Gemini voiceName"}),
+                "reference_urls": ("STRING", {"multiline": True, "default": "", "placeholder": "Optional HTTPS URLs for seed-audio-1.5 (prefix video:/audio:/image:)"}),
+                "callback_url": ("STRING", {"default": "", "placeholder": "Optional HTTPS callback URL (async models)"}),
+                "wait_until_complete": ("BOOLEAN", {"default": True}),
+                "api_key": ("STRING", {"default": "", "placeholder": "sk-... (or save in ComfyUI/user/lxmone_api_key.txt)"}),
+            },
+        }
+
+    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING")
+    RETURN_NAMES = ("audio_path", "audio_url", "task_id", "status_json")
+    FUNCTION = "generate"
+    CATEGORY = CATEGORY
+    OUTPUT_NODE = True
+
+    def generate(
+        self,
+        model: str,
+        text: str,
+        voice_id: str = "",
+        reference_urls: str = "",
+        callback_url: str = "",
+        wait_until_complete: bool = True,
+        api_key: str = "",
+    ) -> Tuple[str, str, str, str]:
+        resolved_key = resolve_api_key(api_key, key_paths=_candidate_key_paths())
+        img_urls, vid_urls, aud_urls = parse_reference_urls(reference_urls)
+        task_id, meta, audio_bytes, audio_url, ext = submit_and_poll_audio(
+            model_name=model,
+            text=text,
+            api_key=resolved_key,
+            voice_id=voice_id,
+            reference_images=img_urls,
+            reference_videos=vid_urls,
+            reference_audios=aud_urls,
+            callback_url=callback_url,
+            wait_until_complete=wait_until_complete,
+        )
+        audio_path = _save_audio_bytes(audio_bytes, task_id, model, ext=ext) if audio_bytes else ""
+        return audio_path, audio_url, task_id, json.dumps(meta, ensure_ascii=False, indent=2)
+
+
+class WanYouAudioQuery:
+    """Query and download an existing async audio/TTS task by task_id without re-billing."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> Dict[str, Any]:
+        return {
+            "required": {
+                "task_id": ("STRING", {"default": ""}),
+                "wait_until_complete": ("BOOLEAN", {"default": True}),
+            },
+            "optional": {
+                "api_key": ("STRING", {"default": "", "placeholder": "sk-... (or save in ComfyUI/user/lxmone_api_key.txt)"}),
+            },
+        }
+
+    RETURN_TYPES = ("STRING", "STRING", "STRING")
+    RETURN_NAMES = ("audio_path", "audio_url", "status_json")
+    FUNCTION = "query"
+    CATEGORY = CATEGORY
+
+    def query(
+        self,
+        task_id: str,
+        wait_until_complete: bool = True,
+        api_key: str = "",
+    ) -> Tuple[str, str, str]:
+        tid = task_id.strip()
+        if not tid:
+            raise ValueError("task_id is required")
+        resolved_key = resolve_api_key(api_key, key_paths=_candidate_key_paths())
+        task_data = (
+            poll_audio_until_complete(task_id=tid, api_key=resolved_key)
+            if wait_until_complete
+            else query_audio_task(task_id=tid, api_key=resolved_key)
+        )
+        status = str(task_data.get("status", "")).lower()
+        audio_url = extract_audio_url(task_data)
+        audio_path = ""
+        if status in ("completed", "succeeded"):
+            raw = download_audio_bytes(task_id=tid, api_key=resolved_key, direct_url=audio_url)
+            audio_path = _save_audio_bytes(raw, tid, "audio_query", ext="mp3")
+        return audio_path, audio_url, json.dumps(task_data, ensure_ascii=False, indent=2)
+
+
+class WanYouMusicGenerate:
+    """Generate full AI music synchronously via lxmone.xyz (minimax-music-3 / suno-v5.5, 600s timeout, no retry)."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> Dict[str, Any]:
+        return {
+            "required": {
+                "model": (["suno-v5.5", "minimax-music-3"], {"default": "suno-v5.5"}),
+                "prompt": ("STRING", {"multiline": True, "default": "Warm ambient synthwave underscore for a sci-fi trailer"}),
+            },
+            "optional": {
+                "instrumental": ("BOOLEAN", {"default": False}),
+                "tags": ("STRING", {"default": ""}),
+                "title": ("STRING", {"default": ""}),
+                "api_key": ("STRING", {"default": "", "placeholder": "sk-... (or save in ComfyUI/user/lxmone_api_key.txt)"}),
+            },
+        }
+
+    RETURN_TYPES = ("STRING", "STRING")
+    RETURN_NAMES = ("content", "response_json")
+    FUNCTION = "generate"
+    CATEGORY = CATEGORY
+    OUTPUT_NODE = True
+
+    def generate(
+        self,
+        model: str,
+        prompt: str,
+        instrumental: bool = False,
+        tags: str = "",
+        title: str = "",
+        api_key: str = "",
+    ) -> Tuple[str, str]:
+        resolved_key = resolve_api_key(api_key, key_paths=_candidate_key_paths())
+        content, body = generate_music(
+            model_name=model,
+            prompt=prompt,
+            api_key=resolved_key,
+            instrumental=instrumental,
+            tags=tags,
+            title=title,
+        )
+        return content, json.dumps(body, ensure_ascii=False, indent=2)
+
+
 NODE_CLASS_MAPPINGS = {
     "WanYouVideoGenerate": WanYouVideoGenerate,
     "WanYouImageGenerate": WanYouImageGenerate,
     "WanYouVideoQuery": WanYouVideoQuery,
+    "WanYouAudioGenerate": WanYouAudioGenerate,
+    "WanYouAudioQuery": WanYouAudioQuery,
+    "WanYouMusicGenerate": WanYouMusicGenerate,
     "WanYouModelCatalog": WanYouModelCatalog,
 }
 
@@ -475,5 +651,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "WanYouVideoGenerate": "WanYou Video Generate (Seedance / Wan / H3 / Kling)",
     "WanYouImageGenerate": "WanYou Image Generate & Edit",
     "WanYouVideoQuery": "WanYou Video Task Query & Download",
+    "WanYouAudioGenerate": "WanYou Audio & TTS Generate",
+    "WanYouAudioQuery": "WanYou Audio Task Query & Download",
+    "WanYouMusicGenerate": "WanYou Music Generate (Suno / MiniMax)",
     "WanYouModelCatalog": "WanYou Live Model Catalog",
 }
