@@ -263,7 +263,7 @@
   ],
   "config": {},
   "extra": {
-    "notes": "Set LXMONE_API_KEY env var or enter your key from https://lxmone.xyz/ in each WanYou node."
+    "notes": "Save your API key from https://lxmone.xyz/register in ComfyUI/user/lxmone_api_key.txt or paste it in each WanYou node."
   },
   "version": 0.4
 }

@@ -23,7 +23,7 @@ API_ORIGIN = "https://lxmone.xyz"
 DEFAULT_BASE_URL = f"{API_ORIGIN}/v1"
 CATALOG_URL = f"{API_ORIGIN}/api/v1/docs/model-catalog"
 KEY_FILE_NAME = "lxmone_api_key.txt"
-USER_AGENT = "comfyui-wanyou-api/0.2.0"
+USER_AGENT = "comfyui-wanyou-api/0.2.1"
 CATALOG_CACHE_TTL_SEC = 60.0
 _TASK_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 _API_SESSION = requests.Session()
@@ -44,72 +44,55 @@ GROK_VIDEO_MODELS = frozenset({
 })
 
 MEGABY_MODELS = frozenset({
-    "kling-4.0",
     "seedance2.5d",
 })
 
 URL_ONLY_SEEDANCE_MODELS = frozenset({
-    "sd2.0-fast",
-    "seedance2.0-fast",
     "seedance2.0-933",
 })
 
 URL_ONLY_REFERENCE_MODELS = frozenset({
-    "kling-4.0",
-    "kling-4.5",
-    "kling-video-v4",
+    "kling-4.5-preview",
+    "kling-4.0-flash",
     "pixverse-v7",
     "happywan",
-    "happywan-fixed",
+    "happywan-prime",
+    "happywan-prime-fixed",
     "muse2-video",
     "muse2-video-c",
     "wan3.0-fixed",
-    "wan3-720",
-    "minimax-h3",
-    "seedance2.5-1",
-    "seedance2.5-w",
-    "wan-3.0",
-    "seedance2.5v",
-    "seedance2.5-480p-w",
-    "seedance2.5-720p-w",
-    "seedance2.5-1080p-w",
     "seedance2.5d",
-    "sd2.0-fast",
-    "seedance2.0-fast",
     "seedance2.0-933",
 })
 
 H3_TIER_MODELS = frozenset({
     "minimax-h3-8s",
     "minimax-h3-15s",
-    "minimax-h3-20s",
     "minimax-h3-30s",
 })
 
 FALLBACK_VIDEO_MODELS: List[Dict[str, Any]] = [
     {"name": "seedance2.5-720s", "purpose": "video", "family": "seedance", "protocol_id": "async-video-videos", "available": True, "description": "Seedance 2.5 720p multimodal reference video (base64 & URL assets)", "capabilities": {"resolutions": ["720p"], "min_seconds": 5, "max_seconds": 30, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
+    {"name": "seedance2.5h", "purpose": "video", "family": "seedance", "protocol_id": "async-video-videos", "available": True, "description": "Seedance 2.5 high-value line (480p-4K, 4-30s)", "capabilities": {"resolutions": ["480p", "720p", "1080p", "4K"], "min_seconds": 4, "max_seconds": 30, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "reference_images": True, "reference_videos": True, "reference_audios": True, "param_aliases": True}},
     {"name": "seedance2.5-480s", "purpose": "video", "family": "seedance", "protocol_id": "async-video-videos", "available": True, "description": "Seedance 2.5 480p fast reference video", "capabilities": {"resolutions": ["480p"], "min_seconds": 5, "max_seconds": 30, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
     {"name": "seedance2.5-720c", "purpose": "video", "family": "seedance", "protocol_id": "async-video-videos", "available": True, "description": "Seedance 2.5 480p + AI MediaKit 720p super-resolution", "capabilities": {"resolutions": ["720p"], "min_seconds": 4, "max_seconds": 30, "aspect_ratios": ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], "reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
+    {"name": "seedance2.5d", "purpose": "video", "family": "seedance", "protocol_id": "async-video-videos", "available": True, "description": "Seedance 2.5 URL reference video (480p-1080p, 4-30s)", "capabilities": {"resolutions": ["480p", "720p", "1080p"], "min_seconds": 4, "max_seconds": 30, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"], "reference_images": True, "reference_videos": True, "reference_audios": True}},
     {"name": "wan3.0-video", "purpose": "video", "family": "wan", "protocol_id": "async-video-videos", "available": True, "description": "Alibaba Wan 3.0 multimodal video generation", "capabilities": {"resolutions": ["480p", "720p", "1080p"], "min_seconds": 4, "max_seconds": 30, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "auto"], "reference_images": True, "reference_videos": True, "reference_audios": True, "param_aliases": True}},
     {"name": "wan3.0-video-s", "purpose": "video", "family": "wan", "protocol_id": "async-video-videos", "available": True, "description": "Alibaba Wan 3.0 standard video generation", "capabilities": {"resolutions": ["480p", "720p", "1080p"], "min_seconds": 4, "max_seconds": 30, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "auto"], "reference_images": True, "reference_audios": True, "param_aliases": True}},
-    {"name": "minimax-h3-8s", "purpose": "video", "family": "minimax-h3", "protocol_id": "async-video-videos", "available": True, "description": "MiniMax H3 native audio-video (2-8s, supports first/last frame)", "capabilities": {"resolutions": ["480p", "720p", "1080p", "2K"], "min_seconds": 2, "max_seconds": 8, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "reference_images": True, "reference_videos": True, "reference_audios": True, "param_aliases": True}},
-    {"name": "minimax-h3-15s", "purpose": "video", "family": "minimax-h3", "protocol_id": "async-video-videos", "available": True, "description": "MiniMax H3 native audio-video (2-15s, 720p)", "capabilities": {"resolutions": ["720p"], "min_seconds": 2, "max_seconds": 15, "aspect_ratios": ["16:9", "9:16"], "reference_images": True, "reference_videos": True, "reference_audios": True, "param_aliases": True}},
-    {"name": "minimax-h3-30s", "purpose": "video", "family": "minimax-h3", "protocol_id": "async-video-videos", "available": True, "description": "MiniMax H3 30s two-segment audio-video", "capabilities": {"resolutions": ["720p"], "fixed_seconds": [30], "aspect_ratios": ["16:9", "9:16"], "reference_images": True, "reference_videos": True, "reference_audios": True, "param_aliases": True}},
-    {"name": "seedance2.5h", "purpose": "video", "family": "seedance", "protocol_id": "async-video-videos", "available": True, "description": "Seedance 2.5 high-res video", "capabilities": {"resolutions": ["480p", "720p", "1080p", "4K"], "min_seconds": 4, "max_seconds": 30, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "reference_images": True, "reference_videos": True, "reference_audios": True, "param_aliases": True}},
-    {"name": "seedance2.5d", "purpose": "video", "family": "seedance", "protocol_id": "async-video-videos", "available": True, "description": "Seedance 2.5 URL reference video", "capabilities": {"resolutions": ["480p", "720p", "1080p"], "min_seconds": 4, "max_seconds": 30, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"], "reference_images": True, "reference_videos": True, "reference_audios": True}},
-    {"name": "wan3-720", "purpose": "video", "family": "wan", "protocol_id": "async-video-videos", "available": True, "description": "Wan 3.0 720p (15-30s, URL references)", "capabilities": {"resolutions": ["720p"], "min_seconds": 15, "max_seconds": 30, "aspect_ratios": ["16:9", "9:16", "1:1"], "reference_images": True, "reference_videos": True, "reference_audios": True}},
-    {"name": "kling-4.0", "purpose": "video", "family": "kling", "protocol_id": "async-video-videos", "available": True, "description": "Kling 4.0 (3-30s, URL references)", "capabilities": {"resolutions": ["720p", "1080p"], "min_seconds": 3, "max_seconds": 30, "aspect_ratios": ["16:9", "9:16", "1:1"], "reference_images": True, "reference_videos": True, "reference_audios": True}},
-    {"name": "omni-flash-720p", "purpose": "video", "family": "omni-flash", "protocol_id": "async-video-videos", "available": True, "description": "Omni Flash 720p fast video", "capabilities": {"resolutions": ["720p"], "min_seconds": 4, "max_seconds": 15, "aspect_ratios": ["16:9", "9:16", "1:1"], "reference_images": True}},
-    {"name": "grok-imagine-video-1.5-fast", "purpose": "video", "family": "grok-video", "protocol_id": "async-video-generations", "available": True, "description": "Grok Imagine Video 1.5 Fast (Protocol B, URL references)", "capabilities": {"resolutions": ["720p"], "min_seconds": 4, "max_seconds": 15, "aspect_ratios": ["16:9", "9:16", "1:1"], "reference_images": True}},
+    {"name": "wan3.0-fixed", "purpose": "video", "family": "wan", "protocol_id": "async-video-videos", "available": True, "description": "Wan 3.0 flat-rate video (720p/1080p, 5-30s, URL references)", "capabilities": {"resolutions": ["720p", "1080p"], "min_seconds": 5, "max_seconds": 30, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "reference_images": True, "reference_videos": True, "reference_audios": True}},
+    {"name": "minimax-h3-8s", "purpose": "video", "family": "minimax", "protocol_id": "async-video-videos", "available": True, "description": "MiniMax H3 native audio-video (2-8s flat rate, supports first/last frame)", "capabilities": {"resolutions": ["480p", "720p", "1080p", "2K"], "min_seconds": 2, "max_seconds": 8, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "reference_images": True, "reference_videos": True, "reference_audios": True, "param_aliases": True}},
+    {"name": "minimax-h3-15s", "purpose": "video", "family": "minimax", "protocol_id": "async-video-videos", "available": True, "description": "MiniMax H3 native audio-video (2-15s flat rate, 720p)", "capabilities": {"resolutions": ["720p"], "min_seconds": 2, "max_seconds": 15, "aspect_ratios": ["16:9", "9:16"], "reference_images": True, "reference_videos": True, "reference_audios": True, "param_aliases": True}},
+    {"name": "minimax-h3-30s", "purpose": "video", "family": "minimax", "protocol_id": "async-video-videos", "available": True, "description": "MiniMax H3 30s two-segment audio-video (flat rate, 720p)", "capabilities": {"resolutions": ["720p"], "fixed_seconds": [30], "aspect_ratios": ["16:9", "9:16"], "reference_images": True, "reference_videos": True, "reference_audios": True, "param_aliases": True}},
+    {"name": "kling-4.5-preview", "purpose": "video", "family": "kling", "protocol_id": "async-video-videos", "available": True, "description": "Kling 4.5 Preview per-second video (480p/1080p, 10-45s, URL references)", "capabilities": {"resolutions": ["480p", "1080p"], "min_seconds": 10, "max_seconds": 45, "aspect_ratios": ["1:1", "16:9", "9:16", "4:3", "3:4", "21:9"], "reference_images": True}},
+    {"name": "kling-4.0-flash", "purpose": "video", "family": "kling", "protocol_id": "async-video-videos", "available": True, "description": "Kling 4.0 Flash flat-rate video (720p, 4-10s, URL references)", "capabilities": {"resolutions": ["720p"], "min_seconds": 4, "max_seconds": 10, "aspect_ratios": ["1:1", "16:9", "9:16", "4:3", "3:4"], "reference_images": True}},
+    {"name": "pixverse-v7", "purpose": "video", "family": "pixverse", "protocol_id": "async-video-videos", "available": True, "description": "PixVerse V7 video (480p/720p/1080p/2K, 4-60s, URL references)", "capabilities": {"resolutions": ["480p", "720p", "1080p", "2K"], "min_seconds": 4, "max_seconds": 60, "aspect_ratios": ["16:9", "9:16", "4:3", "3:4", "1:1", "21:9"], "reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
+    {"name": "happywan", "purpose": "video", "family": "wan", "protocol_id": "async-video-videos", "available": True, "description": "Happy Wan per-second video (480p/720p/1080p, 4-45s, URL references)", "capabilities": {"resolutions": ["480p", "720p", "1080p"], "min_seconds": 4, "max_seconds": 45, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "reference_images": True, "reference_videos": True, "reference_audios": True}},
+    {"name": "happywan-prime-fixed", "purpose": "video", "family": "wan", "protocol_id": "async-video-videos", "available": True, "description": "Happy Wan Prime flat-rate video (480p/720p/1080p, 4-45s, URL references)", "capabilities": {"resolutions": ["480p", "720p", "1080p"], "min_seconds": 4, "max_seconds": 45, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "reference_images": True, "reference_videos": True, "reference_audios": True}},
     {"name": "gemini-omni-1.2-flash", "purpose": "video", "family": "omni-flash", "protocol_id": "async-video-videos", "available": True, "description": "Google Gemini Omni 1.2 Flash (360p/720p/1080p/4K, 3-15s, native audio)", "capabilities": {"resolutions": ["360p", "720p", "1080p", "4K"], "min_seconds": 3, "max_seconds": 15, "aspect_ratios": ["16:9", "9:16"], "reference_images": True, "audio_output": True}},
+    {"name": "omni-flash-720p", "purpose": "video", "family": "omni-flash", "protocol_id": "async-video-videos", "available": True, "description": "Omni Flash 720p fast video", "capabilities": {"resolutions": ["720p"], "fixed_seconds": [5, 10], "aspect_ratios": ["16:9", "9:16", "1:1"], "reference_images": True}},
     {"name": "grok-imagine-video-1.5", "purpose": "video", "family": "grok-video", "protocol_id": "async-video-videos", "available": True, "description": "xAI Grok Imagine 1.5 Protocol A (480p/720p/1080p, 1-15s)", "capabilities": {"resolutions": ["480p", "720p", "1080p"], "min_seconds": 1, "max_seconds": 15, "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4"], "reference_images": True}},
-    {"name": "happywan", "purpose": "video", "family": "wan", "protocol_id": "async-video-videos", "available": True, "description": "Happy Wan per-second video (480p/720p/1080p, 4-45s, URL references)", "capabilities": {"resolutions": ["480p", "720p", "1080p"], "min_seconds": 4, "max_seconds": 45, "reference_images": True, "reference_videos": True, "reference_audios": True}},
-    {"name": "happywan-fixed", "purpose": "video", "family": "wan", "protocol_id": "async-video-videos", "available": True, "description": "Happy Wan flat-rate video (480p/720p/1080p, 4-45s, URL references)", "capabilities": {"resolutions": ["480p", "720p", "1080p"], "min_seconds": 4, "max_seconds": 45, "reference_images": True, "reference_audios": True}},
-    {"name": "kling-4.5", "purpose": "video", "family": "kling", "protocol_id": "async-video-videos", "available": True, "description": "Kling 4.5 flat-rate video (480p/1080p, 4-45s, URL references)", "capabilities": {"resolutions": ["480p", "1080p"], "min_seconds": 4, "max_seconds": 45, "reference_images": True, "audio_output": True}},
-    {"name": "pixverse-v7", "purpose": "video", "family": "pixverse", "protocol_id": "async-video-videos", "available": True, "description": "PixVerse V7 video (480p/720p/1080p/2K, 4-60s, URL references)", "capabilities": {"resolutions": ["480p", "720p", "1080p", "2K"], "min_seconds": 4, "max_seconds": 60, "reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
     {"name": "muse2-video", "purpose": "video", "family": "meta", "protocol_id": "async-video-videos", "available": True, "description": "Meta Muse 2 per-second video (720p, 5-30s, URL references)", "capabilities": {"resolutions": ["720p"], "min_seconds": 5, "max_seconds": 30, "reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
     {"name": "muse2-video-c", "purpose": "video", "family": "meta", "protocol_id": "async-video-videos", "available": True, "description": "Meta Muse 2 flat-rate video (720p, 5-20s, URL references)", "capabilities": {"resolutions": ["720p"], "min_seconds": 5, "max_seconds": 20, "reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
-    {"name": "wan3.0-fixed", "purpose": "video", "family": "wan", "protocol_id": "async-video-videos", "available": True, "description": "Wan 3.0 flat-rate video (720p/1080p, 5-30s, URL references)", "capabilities": {"resolutions": ["720p", "1080p"], "min_seconds": 5, "max_seconds": 30, "reference_images": True, "reference_videos": True, "reference_audios": True, "audio_output": True}},
 ]
 
 FALLBACK_AUDIO_MODELS: List[Dict[str, Any]] = [
@@ -121,12 +104,14 @@ FALLBACK_AUDIO_MODELS: List[Dict[str, Any]] = [
 ]
 
 FALLBACK_IMAGE_MODELS: List[Dict[str, Any]] = [
+    {"name": "gpt-image-2.6", "purpose": "image", "family": "gpt-image", "protocol_id": "openai-images", "available": True, "description": "GPT Image 2.6 generation & multi-image editing (1K/2K/4K)", "capabilities": {"reference_images": True}},
     {"name": "gpt-image-2", "purpose": "image", "family": "gpt-image", "protocol_id": "openai-images", "available": True, "description": "GPT Image 2 generation & multi-image editing", "capabilities": {"reference_images": True}},
-    {"name": "gpt-image-2.6", "purpose": "image", "family": "gpt-image", "protocol_id": "openai-images", "available": True, "description": "GPT Image 2.6 generation & editing", "capabilities": {"reference_images": True}},
+    {"name": "seedream-5.5", "purpose": "image", "family": "seedream", "protocol_id": "openai-images", "available": True, "description": "Seedream 5.5 1K/2K generation & up to 9 reference images", "capabilities": {"reference_images": True, "max_reference_images": 9}},
+    {"name": "seedream-5.0-pro", "purpose": "image", "family": "seedream", "protocol_id": "openai-images", "available": True, "description": "Seedream 5.0 Pro (up to 10 reference images)", "capabilities": {"reference_images": True, "max_reference_images": 10}},
+    {"name": "nano-banana-3", "purpose": "image", "family": "nano-banana", "protocol_id": "openai-images", "available": True, "description": "Nano Banana 3 native 1K-8K generation with RGBA transparency", "capabilities": {"reference_images": True}},
+    {"name": "nana-banana-2.1", "purpose": "image", "family": "nano-banana", "protocol_id": "openai-images", "available": True, "description": "Nano Banana 2.1 image generation & editing", "capabilities": {"reference_images": True}},
     {"name": "gpt-image-2a", "purpose": "image", "family": "gpt-image", "protocol_id": "openai-images", "available": True, "description": "GPT Image 2A (1K/2K/4K, multipart edit)", "capabilities": {"reference_images": True}},
     {"name": "gpt-image-2.5-flare", "purpose": "image", "family": "gpt-image", "protocol_id": "openai-images", "available": True, "description": "GPT Image 2.5 Flare fast image generation", "capabilities": {"reference_images": True}},
-    {"name": "seedream-5.0-pro", "purpose": "image", "family": "seedream", "protocol_id": "openai-images", "available": True, "description": "Seedream 5.0 Pro (up to 10 reference images)", "capabilities": {"reference_images": True, "max_reference_images": 10}},
-    {"name": "nana-banana-2.1", "purpose": "image", "family": "nano-banana", "protocol_id": "openai-images", "available": True, "description": "Nano Banana 2.1 image generation & editing", "capabilities": {"reference_images": True}},
 ]
 
 _CATALOG_CACHE: Dict[str, Tuple[float, List[Dict[str, Any]]]] = {}
@@ -315,11 +300,26 @@ def get_model_names(purpose: str, base_url: Optional[str] = None) -> List[str]:
         names = [m["name"] for m in fallback]
     # Keep popular flagship models near the top while preserving full live list
     if purpose == "video":
-        preferred = ["seedance2.5-720s", "seedance2.5-480s", "wan3.0-video", "minimax-h3-8s", "minimax-h3-15s", "kling-4.5", "pixverse-v7", "gemini-omni-1.2-flash"]
+        preferred = [
+            "seedance2.5-720s",
+            "seedance2.5h",
+            "seedance2.5-480s",
+            "wan3.0-video",
+            "wan3.0-fixed",
+            "minimax-h3-8s",
+            "minimax-h3-15s",
+            "minimax-h3-30s",
+            "kling-4.5-preview",
+            "kling-4.0-flash",
+            "pixverse-v7",
+            "happywan",
+            "happywan-prime-fixed",
+            "gemini-omni-1.2-flash",
+        ]
     elif purpose == "audio":
         preferred = ["seed-tts-3.0", "seed-audio-1.5", "gemini-3.8-flash-tts", "suno-v5.5", "minimax-music-3"]
     else:
-        preferred = ["gpt-image-2", "gpt-image-2.6", "seedream-5.0-pro", "gpt-image-2a", "nana-banana-2.1", "nano-banana-3"]
+        preferred = ["gpt-image-2.6", "gpt-image-2", "seedream-5.5", "seedream-5.0-pro", "nano-banana-3", "nana-banana-2.1", "gpt-image-2a"]
     ordered = [m for m in preferred if m in names] + [m for m in names if m not in preferred]
     return ordered
 
@@ -490,7 +490,7 @@ def build_video_request(
             payload["reference_images"] = [{"url": u, "role": role} for u in img_urls[:7]]
         return "/videos/generations", payload
 
-    # 3. URL-only MegaBy models (kling-4.0, seedance2.5d)
+    # 3. URL-only MegaBy models (seedance2.5d)
     if lower in MEGABY_MODELS:
         if img_b64 and not img_urls:
             raise ValueError(

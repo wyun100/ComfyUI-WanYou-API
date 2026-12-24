@@ -1124,7 +1124,7 @@
   ],
   "config": {},
   "extra": {
-    "notes": "E-commerce White-BG Product Photo -> 6-Screen Detail Page Suite via https://lxmone.xyz/. Set LXMONE_API_KEY env var or paste key in WanYou nodes."
+    "notes": "E-commerce White-BG Product Photo -> 6-Screen Detail Page Suite via https://lxmone.xyz/. Save your key in ComfyUI/user/lxmone_api_key.txt or paste it in WanYou nodes."
   },
   "version": 0.4
 }

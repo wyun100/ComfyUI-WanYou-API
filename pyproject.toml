@@ -1,18 +1,21 @@
 [project]
 name = "comfyui-wanyou-api"
-description = "Unified AI video & image nodes via lxmone.xyz: Seedance 2.5 / 2.0, Wan 3.0, MiniMax H3, Kling 4.0, Grok Video, GPT-Image-2, Seedream 5.0 Pro, Nano Banana, live model catalog & shot chaining."
-version = "0.2.0"
+description = "Unified AI video, image & audio nodes via lxmone.xyz: Seedance 2.5, Wan 3.0, Kling 4.5, MiniMax H3, PixVerse V7, HappyWan, Seedream 5.5, GPT Image 2.6, Nano Banana 3, Suno v5.5, live model catalog & shot chaining."
+version = "0.2.1"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
-keywords = ["seedance", "wan", "minimax-h3", "kling", "gpt-image-2", "seedream", "nano-banana", "video-generation", "image-generation"]
+keywords = ["comfyui", "seedance", "wan-3-0", "kling", "minimax", "pixverse", "happywan", "seedream", "gpt-image", "nano-banana", "video-generation", "image-generation", "lxmone"]
 dependencies = ["requests>=2.28.0", "Pillow>=9.5.0", "numpy>=1.24.0"]
 
 [project.urls]
-Repository = "https://github.com/wyun100/ComfyUI-WanYou-API"
-Documentation = "https://lxmone.xyz/docs/"
 Homepage = "https://lxmone.xyz/"
+Documentation = "https://lxmone.xyz/docs/"
+Pricing = "https://lxmone.xyz/pricing"
+Repository = "https://github.com/wyun100/ComfyUI-WanYou-API"
+Issues = "https://github.com/wyun100/ComfyUI-WanYou-API/issues"
+"Bug Tracker" = "https://github.com/wyun100/ComfyUI-WanYou-API/issues"
 
 [tool.comfy]
 PublisherId = "wyun100"
-DisplayName = "WanYou Video & Image API (Seedance 2.5, Wan 3.0, MiniMax H3, Kling 4.0, GPT-Image-2)"
-Icon = ""
+DisplayName = "WanYou Video & Image API (Seedance 2.5, Wan 3.0, Kling 4.5, MiniMax H3, PixVerse V7, Seedream 5.5, GPT Image 2.6)"
+Icon = "https://raw.githubusercontent.com/wyun100/lxmone-mcp-server/main/assets/icon-400.png"

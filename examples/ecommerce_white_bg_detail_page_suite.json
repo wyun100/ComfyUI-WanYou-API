@@ -23,7 +23,7 @@
         "Node name for S&R": "Note"
       },
       "widgets_values": [
-        "【1 张白底商品图 -> 一键直出 6 屏高转化电商详情图】\n\n1. 在下方 LoadImage 上传你的商品白底主图（必选）及模特/风格参考图（可选）。\n2. 前往万有引力 API (https://lxmone.xyz/) 获取 API Key，配置环境变量 LXMONE_API_KEY 或直接填入节点。\n3. 点击运行：自动并行生成 6 屏高清 1024x1536 详情页素材并按 01~06 顺序存盘至 output/wanyou_detail_suite/。\n4. 在线无限画布版：https://wyyl.pro/"
+        "【1 张白底商品图 -> 一键直出 6 屏高转化电商详情图】\n\n1. 在下方 LoadImage 上传你的商品白底主图（必选）及模特/风格参考图（可选）。\n2. 前往万有引力 API (https://lxmone.xyz/) 获取 API Key，单行保存至 ComfyUI/user/lxmone_api_key.txt 或直接填入节点。\n3. 点击运行：自动并行生成 6 屏高清 1024x1536 详情页素材并按 01~06 顺序存盘至 output/wanyou_detail_suite/。\n4. 在线无限画布版：https://wyyl.pro/"
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -1124,7 +1124,7 @@
   ],
   "config": {},
   "extra": {
-    "notes": "E-commerce White-BG Product Photo -> 6-Screen Detail Page Suite via https://lxmone.xyz/. Set LXMONE_API_KEY env var or paste key in WanYou nodes."
+    "notes": "E-commerce White-BG Product Photo -> 6-Screen Detail Page Suite via https://lxmone.xyz/. Save your key in ComfyUI/user/lxmone_api_key.txt or paste it in WanYou nodes."
   },
   "version": 0.4
 }

@@ -80,17 +80,17 @@ class TestWanYouClient(unittest.TestCase):
             [{"url": "https://example.com/ref.jpg", "role": "reference_image"}],
         )
 
-    def test_kling_4_url_only_and_fields(self):
+    def test_seedance25d_and_kling_url_only_routing(self):
         with self.assertRaises(ValueError):
             wc.build_video_request(
-                model_name="kling-4.0",
-                catalog_entry={"name": "kling-4.0", "protocol_id": "async-video-videos"},
+                model_name="seedance2.5d",
+                catalog_entry={"name": "seedance2.5d", "protocol_id": "async-video-videos"},
                 prompt="test",
                 image_b64_list=["CCCC3333"],
             )
         endpoint, payload = wc.build_video_request(
-            model_name="kling-4.0",
-            catalog_entry={"name": "kling-4.0", "protocol_id": "async-video-videos"},
+            model_name="seedance2.5d",
+            catalog_entry={"name": "seedance2.5d", "protocol_id": "async-video-videos"},
             prompt="Martial arts duel in bamboo forest",
             duration=10,
             aspect_ratio="16:9",
@@ -100,6 +100,19 @@ class TestWanYouClient(unittest.TestCase):
         self.assertEqual(endpoint, "/videos")
         self.assertEqual(payload["ratio"], "16:9")
         self.assertEqual(payload["referenceImages"], ["https://example.com/hero.png"])
+
+        endpoint_k, payload_k = wc.build_video_request(
+            model_name="kling-4.5-preview",
+            catalog_entry={"name": "kling-4.5-preview", "protocol_id": "async-video-videos"},
+            prompt="Cinematic aerial tracking shot over misty cliffs",
+            duration=10,
+            aspect_ratio="16:9",
+            resolution="1080p",
+            image_url_list=["https://example.com/start.png"],
+        )
+        self.assertEqual(endpoint_k, "/videos")
+        self.assertEqual(payload_k["model"], "kling-4.5-preview")
+        self.assertEqual(payload_k["reference_images"], ["https://example.com/start.png"])
 
     def test_wan3_720_fields(self):
         endpoint, payload = wc.build_video_request(
@@ -280,8 +293,17 @@ class TestWanYouClient(unittest.TestCase):
         self.assertEqual(endpoint, "/videos")
         self.assertEqual(vpayload["duration"], 1)
 
-        # 6. New URL-only models reject raw base64
-        for mid in ("happywan", "happywan-fixed", "kling-4.5", "pixverse-v7", "muse2-video", "muse2-video-c", "wan3.0-fixed"):
+        # 6. Live URL-only models reject raw base64
+        for mid in (
+            "happywan",
+            "happywan-prime-fixed",
+            "kling-4.5-preview",
+            "kling-4.0-flash",
+            "pixverse-v7",
+            "muse2-video",
+            "muse2-video-c",
+            "wan3.0-fixed",
+        ):
             with self.assertRaises(ValueError, msg=f"{mid} must reject base64"):
                 wc.build_video_request(
                     model_name=mid,
@@ -290,7 +312,15 @@ class TestWanYouClient(unittest.TestCase):
                     image_b64_list=["AAAA1111"],
                 )
 
-        # 7. New nodes registered
+        # 7. Every fallback video & image model ID is currently live in catalog
+        live_video_names = set(wc.get_model_names("video"))
+        fallback_video_names = {m["name"] for m in wc.FALLBACK_VIDEO_MODELS}
+        self.assertTrue(fallback_video_names.issubset(live_video_names))
+        live_image_names = set(wc.get_model_names("image"))
+        fallback_image_names = {m["name"] for m in wc.FALLBACK_IMAGE_MODELS}
+        self.assertTrue(fallback_image_names.issubset(live_image_names))
+
+        # 8. New nodes registered
         self.assertIn("WanYouAudioGenerate", nodes.NODE_CLASS_MAPPINGS)
         self.assertIn("WanYouAudioQuery", nodes.NODE_CLASS_MAPPINGS)
         self.assertIn("WanYouMusicGenerate", nodes.NODE_CLASS_MAPPINGS)

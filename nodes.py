@@ -220,7 +220,7 @@ def _save_video_and_extract(
 
 
 class WanYouVideoGenerate:
-    """Generate AI videos with Seedance 2.5, Wan 3.0, MiniMax H3, Kling 4.0 via lxmone.xyz."""
+    """Generate AI videos with Seedance 2.5, Wan 3.0, MiniMax H3, Kling 4.5, PixVerse V7, HappyWan via lxmone.xyz."""
 
     @classmethod
     def INPUT_TYPES(cls) -> Dict[str, Any]:
@@ -329,7 +329,7 @@ class WanYouVideoGenerate:
 
 
 class WanYouImageGenerate:
-    """Generate or multi-image edit with GPT Image 2, Seedream 5.0 Pro, Nano Banana via lxmone.xyz."""
+    """Generate or multi-image edit with GPT Image 2.6, Seedream 5.5, Nano Banana 3 via lxmone.xyz."""
 
     @classmethod
     def INPUT_TYPES(cls) -> Dict[str, Any]:
